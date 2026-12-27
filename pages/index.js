@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import s from '../styles/HowToSay.module.css';
 
 const API = process.env.NEXT_PUBLIC_API_URL || '';
-const YM_ID = Number(process.env.NEXT_PUBLIC_YM_ID || 0);   // Yandex Metrika counter of THIS site (optional; leave NEXT_PUBLIC_YM_ID empty to switch it off)
+const YM_ID = Number(process.env.NEXT_PUBLIC_YM_ID) || 116044545;   // Yandex Metrika counter of sayitai.tech (SAIT); NEXT_PUBLIC_YM_ID overrides it
 
 const YM_CODE = `(function(m,e,t,r,i,k,a){
   m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -115,6 +115,7 @@ export default function HowToSay() {
   const stepTimer = useRef(null);
   const foundTimer = useRef(null);
   const [acct, setAcct] = useState(false);     // My Account panel
+  const [missionOpen, setMissionOpen] = useState(false);   // Our Mission box, opened by the link under the button
   const [gate, setGate] = useState(false);     // guest used the first free sentence: sign up for the next one
   const [short, setShort] = useState(null);    // { left, need } when a subscriber's sentence is longer than the characters left
   const [forced, setForced] = useState('auto');   // context chosen by the user as a correction ('auto' = the AI decides)
@@ -126,6 +127,7 @@ export default function HowToSay() {
   const taRef = useRef(null);
   const pricingRef = useRef(null);
   const missionRef = useRef(null);
+  useEffect(() => { if (missionOpen) missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [missionOpen]);
   const restored = useRef(false);
   const t0 = useRef(0);              // moment the button was pressed (to measure the time to the first spoken word)
   const srv = useRef(null);          // the server's own timing for that request
@@ -416,12 +418,31 @@ export default function HowToSay() {
         </section>
 
         <nav className={s.nav} aria-label="More">
-          <a href="#mission" className={s.navLink} onClick={e => { e.preventDefault(); setAcct(false); missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>Meet Our Mission</a>
+          <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
           {!me && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
             <span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH, 'signup')}>Sign Up</button></>}
           {me && <><span className={s.navSep} aria-hidden="true" />
             <button type="button" className={s.navLink} aria-expanded={acct} aria-controls="vm-account" onClick={() => setAcct(o => !o)}>My Account</button></>}
         </nav>
+        {missionOpen && (
+        <section id="mission" className={s.mission} ref={missionRef} aria-labelledby="mission-h">
+          <div className={s.msIn}>
+            <p className={s.msBrand}>SAYIT AI</p>
+            <p className={s.msTag}>One sentence. One button.</p>
+            <h2 id="mission-h" className={s.h2}>Our Mission</h2>
+            <p>One evening, while running along the shores of the Pacific Ocean, I suddenly felt someone watching me.</p>
+            <p>A mother seal and her baby were swimming among debris in murky water. They looked at me, then at each other. For twenty seconds, our eyes met.</p>
+            <p>They couldn’t speak my language, yet I felt they were begging for help.</p>
+            <p>I couldn’t forget their eyes. Protecting them became my obsession.</p>
+            <p>That is why two seals became the symbol of SAYIT AI. My dream is to use the success of our technology to protect these beautiful creatures and their natural habitats.</p>
+            <p className={s.msEnd}>Helping people find their voice.<br />Giving a voice to those who cannot speak.</p>
+            <p className={s.msLast}>Because every voice matters.</p>
+            <p className={s.sign}>Sevil Velsha</p>
+            <p className={s.signRole}>Founder &amp; CEO, SAYIT AI</p>
+            <img className={s.msSeals} src={SEALS} alt="Say It AI, two seals" width="130" height="82" />
+          </div>
+        </section>
+        )}
     {me && acct && (
       <div id="vm-account" className={s.acct} role="region" aria-label="My Account">
         <p className={s.acctMail}>{me.email || 'Signed in'}</p>
@@ -513,24 +534,6 @@ export default function HowToSay() {
           </div>
         </section>
       )}
-
-      <section id="mission" className={s.mission} ref={missionRef} aria-labelledby="mission-h">
-        <div className={s.msIn}>
-          <p className={s.msBrand}>SAYIT AI</p>
-          <p className={s.msTag}>One sentence. One button.</p>
-          <h2 id="mission-h" className={s.h2}>Our Mission</h2>
-          <p>One evening, while running along the shores of the Pacific Ocean, I suddenly felt someone watching me.</p>
-          <p>A mother seal and her baby were swimming among debris in murky water. They looked at me, then at each other. For twenty seconds, our eyes met.</p>
-          <p>They couldn’t speak my language, yet I felt they were begging for help.</p>
-          <p>I couldn’t forget their eyes. Protecting them became my obsession.</p>
-          <p>That is why two seals became the symbol of SAYIT AI. My dream is to use the success of our technology to protect these beautiful creatures and their natural habitats.</p>
-          <p className={s.msEnd}>Helping people find their voice.<br />Giving a voice to those who cannot speak.</p>
-          <p className={s.msLast}>Because every voice matters.</p>
-          <p className={s.sign}>Sevil Velsha</p>
-          <p className={s.signRole}>Founder &amp; CEO, SAYIT AI</p>
-          <img className={s.msSeals} src={SEALS} alt="Say It AI, two seals" width="130" height="82" />
-        </div>
-      </section>
 
       <footer className={s.footer}><div className={s.contact}>
           <div className={s.ctBlock}>
