@@ -29,9 +29,9 @@ const PLANS = {
 };
 // ── Extra voice time: three one-time Stripe Payment Links. Paste each link here. Success URL of each:  https://sayitai.tech/?topup=1&session_id={CHECKOUT_SESSION_ID} ──
 const PACK_LINKS = {
-  5: 'https://buy.stripe.com/test_cNi4gy95dbDXe6ad3agIo0b',      // $1.99
-  15: 'https://buy.stripe.com/test_7sY3cubdl8rL1jofbigIo0c',    // $4.99
-  30: 'https://buy.stripe.com/test_14A6oG6X523n6DIfbigIo0d',    // $7.99
+  5: 'PASTE_5_MINUTES_PAYMENT_LINK_HERE',      // $1.99
+  15: 'PASTE_15_MINUTES_PAYMENT_LINK_HERE',    // $4.99
+  30: 'PASTE_30_MINUTES_PAYMENT_LINK_HERE',    // $7.99
 };
 const DEFAULT_PACKS = [{ minutes: 5, price: '$1.99' }, { minutes: 15, price: '$4.99' }, { minutes: 30, price: '$7.99' }];   // the server's own list (VM_PACKS) replaces this
 const PAGE_PATH = '/';
@@ -403,6 +403,73 @@ export default function HowToSay() {
       {YM_ID ? <noscript><div><img src={`https://mc.yandex.ru/watch/${YM_ID}`} style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript> : null}
       <audio ref={audio} onPlaying={onPlaying} onPause={() => setPlaying(false)} onEnded={onEnded} onError={onError} />
 
+      <div className={s.topbar}>
+        <nav className={s.nav} aria-label="More">
+          <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
+          {!me && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
+            <span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH, 'signup')}>Sign Up</button></>}
+          {me && <><span className={s.navSep} aria-hidden="true" />
+            <button type="button" className={s.navLink} aria-expanded={acct} aria-controls="vm-account" onClick={() => setAcct(o => !o)}>My Account</button></>}
+        </nav>
+      </div>
+        {missionOpen && (
+        <section id="mission" className={s.mission} ref={missionRef} aria-labelledby="mission-h">
+          <div className={s.msIn}>
+            <p className={s.msBrand}>SAYIT AI</p>
+            <p className={s.msTag}>One sentence. One button.</p>
+            <h2 id="mission-h" className={s.h2}>Our Mission</h2>
+            <p>One evening, while running along the shores of the Pacific Ocean, I suddenly felt someone watching me.</p>
+            <p>A mother seal and her baby were swimming among debris in murky water. They looked at me, then at each other. For twenty seconds, our eyes met.</p>
+            <p>They couldn’t speak my language, yet I felt they were begging for help.</p>
+            <p>I couldn’t forget their eyes. Protecting them became my obsession.</p>
+            <p>That is why two seals became the symbol of SAYIT AI. My dream is to use the success of our technology to protect these beautiful creatures and their natural habitats.</p>
+            <p className={s.msEnd}>Helping people find their voice.<br />Giving a voice to those who cannot speak.</p>
+            <p className={s.msLast}>Because every voice matters.</p>
+            <p className={s.sign}>Sevil Velsha</p>
+            <p className={s.signRole}>Founder &amp; CEO, SAYIT AI</p>
+            <img className={s.msSeals} src={SEALS} alt="Say It AI, two seals" width="130" height="82" />
+          </div>
+        </section>
+        )}
+    {me && acct && (
+      <div id="vm-account" className={s.acct} role="region" aria-label="My Account">
+        <p className={s.acctMail}>{me.email || 'Signed in'}</p>
+        {subscribed ? (
+          <>
+            <p className={s.plain}>
+              {PLANS[me.plan]?.name || 'Plan'} · {PLANS[me.plan]?.price}/{PLANS[me.plan]?.per}
+              {me.renewsAt && (me.cancelAtPeriodEnd ? ` · access until ${dateFmt(me.renewsAt)}` : ` · renews on ${dateFmt(me.renewsAt)}`)}
+            </p>
+            <p className={s.plain}><b>{minsText(avail, cpm)}</b> remaining</p>
+            <button type="button" className={s.acctMain} onClick={() => openPacks('more')}>Get more minutes</button>
+            {me.cancelAtPeriodEnd ? (
+              <>
+                <p className={s.plain}>Your subscription is cancelled and will not renew. You can keep using it until the date above.</p>
+                <button type="button" className={s.ghost} disabled={working} onClick={() => manage('resume')}>Keep my subscription</button>
+              </>
+            ) : confirmCancel ? (
+              <div className={s.confirm}>
+                <p>Cancel your subscription? You will keep access until {me.renewsAt ? dateFmt(me.renewsAt) : 'the end of this period'} and you will not be charged again.</p>
+                <div>
+                  <button type="button" className={s.danger} disabled={working} onClick={() => manage('cancel')}>Yes, cancel</button>
+                  <button type="button" className={s.ghost} onClick={() => setConfirmCancel(false)}>Keep it</button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className={s.link} onClick={() => setConfirmCancel(true)}>Cancel subscription</button>
+            )}
+          </>
+        ) : (
+          <>
+            <p className={s.plain}>No active plan · {freeLeft > 0 ? `${freeLeft} free sentence${freeLeft === 1 ? '' : 's'} left` : 'your free sentences are used'}</p>
+            <button type="button" className={s.acctMain} onClick={toPricing}>View plans</button>
+            <button type="button" className={s.link} onClick={already} disabled={working}>I already subscribed. Check my payment</button>
+          </>
+        )}
+        <button type="button" className={s.link} onClick={signOut}>Log Out</button>
+      </div>
+    )}
+
       <header className={s.header}>
         <a href="/" aria-label="SAYIT AI"><Logo /></a>
       </header>
@@ -481,81 +548,6 @@ export default function HowToSay() {
           {note && <p className={s.ok} role="status">{note}</p>}
         </section>
 
-        <div className={s.ctaRow}>
-          <button type="button" className={s.ctSupport} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}><IChat /> Chat with Support</button>
-          <a className={s.ctWa} href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><IWhats /> Talk to the Founder</a>
-        </div>
-        <div className={s.founder}>
-          <span className={s.founderLine} aria-hidden="true" />
-          <p className={s.founderAsk}>Have a question or an idea? I&rsquo;d love to hear from you.</p>
-          <p className={s.founderName}>Sevil Velsha</p>
-          <p className={s.founderRole}>Founder &amp; CEO, SAYIT AI</p>
-        </div>
-
-        <nav className={s.nav} aria-label="More">
-          <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
-          {!me && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
-            <span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH, 'signup')}>Sign Up</button></>}
-          {me && <><span className={s.navSep} aria-hidden="true" />
-            <button type="button" className={s.navLink} aria-expanded={acct} aria-controls="vm-account" onClick={() => setAcct(o => !o)}>My Account</button></>}
-        </nav>
-        {missionOpen && (
-        <section id="mission" className={s.mission} ref={missionRef} aria-labelledby="mission-h">
-          <div className={s.msIn}>
-            <p className={s.msBrand}>SAYIT AI</p>
-            <p className={s.msTag}>One sentence. One button.</p>
-            <h2 id="mission-h" className={s.h2}>Our Mission</h2>
-            <p>One evening, while running along the shores of the Pacific Ocean, I suddenly felt someone watching me.</p>
-            <p>A mother seal and her baby were swimming among debris in murky water. They looked at me, then at each other. For twenty seconds, our eyes met.</p>
-            <p>They couldn’t speak my language, yet I felt they were begging for help.</p>
-            <p>I couldn’t forget their eyes. Protecting them became my obsession.</p>
-            <p>That is why two seals became the symbol of SAYIT AI. My dream is to use the success of our technology to protect these beautiful creatures and their natural habitats.</p>
-            <p className={s.msEnd}>Helping people find their voice.<br />Giving a voice to those who cannot speak.</p>
-            <p className={s.msLast}>Because every voice matters.</p>
-            <p className={s.sign}>Sevil Velsha</p>
-            <p className={s.signRole}>Founder &amp; CEO, SAYIT AI</p>
-            <img className={s.msSeals} src={SEALS} alt="Say It AI, two seals" width="130" height="82" />
-          </div>
-        </section>
-        )}
-    {me && acct && (
-      <div id="vm-account" className={s.acct} role="region" aria-label="My Account">
-        <p className={s.acctMail}>{me.email || 'Signed in'}</p>
-        {subscribed ? (
-          <>
-            <p className={s.plain}>
-              {PLANS[me.plan]?.name || 'Plan'} · {PLANS[me.plan]?.price}/{PLANS[me.plan]?.per}
-              {me.renewsAt && (me.cancelAtPeriodEnd ? ` · access until ${dateFmt(me.renewsAt)}` : ` · renews on ${dateFmt(me.renewsAt)}`)}
-            </p>
-            <p className={s.plain}><b>{minsText(avail, cpm)}</b> remaining</p>
-            <button type="button" className={s.acctMain} onClick={() => openPacks('more')}>Get more minutes</button>
-            {me.cancelAtPeriodEnd ? (
-              <>
-                <p className={s.plain}>Your subscription is cancelled and will not renew. You can keep using it until the date above.</p>
-                <button type="button" className={s.ghost} disabled={working} onClick={() => manage('resume')}>Keep my subscription</button>
-              </>
-            ) : confirmCancel ? (
-              <div className={s.confirm}>
-                <p>Cancel your subscription? You will keep access until {me.renewsAt ? dateFmt(me.renewsAt) : 'the end of this period'} and you will not be charged again.</p>
-                <div>
-                  <button type="button" className={s.danger} disabled={working} onClick={() => manage('cancel')}>Yes, cancel</button>
-                  <button type="button" className={s.ghost} onClick={() => setConfirmCancel(false)}>Keep it</button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" className={s.link} onClick={() => setConfirmCancel(true)}>Cancel subscription</button>
-            )}
-          </>
-        ) : (
-          <>
-            <p className={s.plain}>No active plan · {freeLeft > 0 ? `${freeLeft} free sentence${freeLeft === 1 ? '' : 's'} left` : 'your free sentences are used'}</p>
-            <button type="button" className={s.acctMain} onClick={toPricing}>View plans</button>
-            <button type="button" className={s.link} onClick={already} disabled={working}>I already subscribed. Check my payment</button>
-          </>
-        )}
-        <button type="button" className={s.link} onClick={signOut}>Log Out</button>
-      </div>
-    )}
 
         {gate && (
           <div className={s.gate} role="status">
@@ -574,6 +566,19 @@ export default function HowToSay() {
           </p>
         )}
         {subscribed && <p className={s.free}><b>{minsText(avail, cpm)}</b> remaining · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
+        <div className={s.ctaRow}>
+          <div className={s.ctCol}>
+            <button type="button" className={s.ctSupport} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}><IChat /> Chat with Support</button>
+          </div>
+          <div className={s.ctCol}>
+            <a className={s.ctWa} href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><IWhats /> Talk to the Founder</a>
+            <div className={s.founder}>
+              <p className={s.founderAsk}>Have a question or an idea? I&rsquo;d love to hear from you.</p>
+              <p className={s.founderName}>Sevil Velsha</p>
+              <p className={s.founderRole}>Founder &amp; CEO, SAYIT AI</p>
+            </div>
+          </div>
+        </div>
       </main>
 
       {packOpen && (
