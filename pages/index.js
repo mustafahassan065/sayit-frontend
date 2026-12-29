@@ -481,7 +481,7 @@ export default function HowToSay() {
         <section className={s.card}>
           <div className={s.field}>
             <label className={s.sr} htmlFor="vm-text">Your sentence</label>
-            <textarea id="vm-text" ref={taRef} className={s.input} rows={3} value={text} readOnly={busy} placeholder="Type or paste anything — from a sentence to an entire speech."
+            <textarea id="vm-text" ref={taRef} className={s.input} rows={2} value={text} readOnly={busy} placeholder="Type or paste anything — from a sentence to an entire speech."
               onChange={e => { stopAudio(); setText(e.target.value); setErr(''); setGate(false); setForced('auto'); setHeard(null); setPick(false); setFound(null); setShowVoices(false); setPackOpen(false); }} />
           </div>
           {!subscribed && key.length > FREE_CHARS && (
@@ -573,7 +573,7 @@ export default function HowToSay() {
           <div className={s.ctCol}>
             <a className={s.ctWa} href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><IWhats /> Talk to the Founder</a>
             <div className={s.founder}>
-              <p className={s.founderAsk}>Have a question or an idea? I&rsquo;d love to hear from you.</p>
+              <p className={s.founderAsk}>I&rsquo;d love to hear from you.</p>
               <p className={s.founderName}>Sevil Velsha</p>
               <p className={s.founderRole}>Founder &amp; CEO, SAYIT AI</p>
             </div>
