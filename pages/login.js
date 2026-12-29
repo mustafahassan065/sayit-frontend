@@ -1,5 +1,6 @@
 /* SAYIT AI: log in / sign up   pages/login.js   (styles/SayItAuth.module.css, public/say-it-ai-seals.png)
-   Opens as /login?mode=login|signup&next=/   The welcome email and the admin notice are sent by the server when the account is created. */
+   Opens as /login?mode=login|signup&next=/   The welcome email and the admin notice are sent by the server when the account is created.
+   "Continue with Google" appears only when the server has GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET; Google sends the person back here as /login#token=...&next=... */
 import Head from 'next/head';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -32,7 +33,18 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [googleOn, setGoogleOn] = useState(false);
 
+  useEffect(() => {
+    const h = new URLSearchParams(window.location.hash.replace(/^#/, ''));       // back from Google: sign in and go on
+    if (h.get('token')) {
+      try { localStorage.setItem('token', h.get('token')); } catch {}
+      window.location.replace(safeNext(h.get('next')));
+      return;
+    }
+    if (new URLSearchParams(window.location.search).get('error')) setErr('Google sign-in did not work. Please try again or use your email.');
+    fetch(`${API}/auth/config`).then(r => r.json()).then(d => setGoogleOn(!!d.google)).catch(() => {});
+  }, []);
   useEffect(() => { if (router.isReady) setMode(router.query.mode === 'signup' ? 'signup' : 'login'); }, [router.isReady, router.query.mode]);
   const signup = mode === 'signup';
   const next = () => safeNext(router.query.next);
@@ -56,6 +68,7 @@ export default function Login() {
     } catch (x) { setErr(x.message || 'Something went wrong. Please try again.'); }
     setBusy(false);
   }
+  function google() { window.location.href = `${API}/auth/google/start?next=${encodeURIComponent(next())}`; }
   function swap(m) { setMode(m); setErr(''); router.replace({ pathname: '/login', query: { ...router.query, mode: m } }, undefined, { shallow: true }); }
 
   return (
@@ -86,6 +99,16 @@ export default function Login() {
           </div>
 
           {err && <div className={s.error} role="alert">{err}</div>}
+
+          {googleOn && (
+            <>
+              <button type="button" className={s.google} onClick={google}>
+                <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" /><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" /><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>
+                Continue with Google
+              </button>
+              <div className={s.divider}>or</div>
+            </>
+          )}
 
           <form onSubmit={submit} className={s.form}>
             {signup && (
