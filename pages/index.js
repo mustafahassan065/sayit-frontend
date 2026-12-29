@@ -28,9 +28,9 @@ const PLANS = {
 };
 // ── Extra voice time: three one-time Stripe Payment Links. Paste each link here. Success URL of each:  https://sayitai.tech/?topup=1&session_id={CHECKOUT_SESSION_ID} ──
 const PACK_LINKS = {
-  5: 'PASTE_5_MINUTES_PAYMENT_LINK_HERE',      // $1.99
-  15: 'PASTE_15_MINUTES_PAYMENT_LINK_HERE',    // $4.99
-  30: 'PASTE_30_MINUTES_PAYMENT_LINK_HERE',    // $7.99
+  5: 'https://buy.stripe.com/test_cNi4gy95dbDXe6ad3agIo0b',      // $1.99
+  15: 'https://buy.stripe.com/test_7sY3cubdl8rL1jofbigIo0c',    // $4.99
+  30: 'https://buy.stripe.com/test_14A6oG6X523n6DIfbigIo0d',    // $7.99
 };
 const DEFAULT_PACKS = [{ minutes: 5, price: '$1.99' }, { minutes: 15, price: '$4.99' }, { minutes: 30, price: '$7.99' }];   // the server's own list (VM_PACKS) replaces this
 const PAGE_PATH = '/';
