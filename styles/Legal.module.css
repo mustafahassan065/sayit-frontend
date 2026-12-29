@@ -1,0 +1,20 @@
+.page { --green: #0d4f2e; --green2: #08391f; --ink: #123524; --gold: #c39a46; --mut: #5d6b62;
+  min-height: 100vh; background: #fff; color: var(--ink); font: 400 18px/1.7 'Source Serif 4', Georgia, 'Times New Roman', serif; }
+.page a { color: var(--green); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.head { display: flex; justify-content: center; padding: 34px 5% 6px; }
+.head .logo { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+.logo img { display: block; width: 84px; height: auto; }
+.bar { width: 1px; align-self: stretch; background: var(--gold); }
+.logo span b { display: block; font-size: 30px; line-height: 1.05; color: var(--green2); }
+.logo span i { display: block; margin-top: 4px; font-size: 15px; color: var(--gold); }
+.main { width: min(760px, 90%); margin: 0 auto; padding: 26px 0 30px; }
+.main h1 { margin: 0 0 4px; font-size: clamp(30px, 6vw, 42px); line-height: 1.15; color: var(--green2); }
+.main h2 { margin: 30px 0 6px; font-size: 22px; color: var(--green2); }
+.main p, .main li { margin: 0 0 12px; }
+.main ul { margin: 0 0 12px; padding-left: 22px; }
+.upd { color: var(--mut); font-size: 15px; margin-bottom: 18px !important; }
+.back { margin-top: 30px !important; }
+.foot { padding: 24px 5% 40px; text-align: center; color: var(--mut); font: 14px Inter, system-ui, sans-serif; border-top: 1px solid #e7dbb8; width: min(760px, 90%); margin: 0 auto; }
+.foot p { margin: 8px 0 0; }
+.foot a { color: var(--mut); }
+@media (max-width: 560px) { .page { font-size: 17px; } .logo span b { font-size: 26px; } }

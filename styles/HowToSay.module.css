@@ -134,6 +134,8 @@
 .ctaRow a.ctWa { background: #25d366; color: #fff; border: 1px solid #25d366; }
 .ctSupport:hover, .ctWa:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(8, 57, 31, .16); }
 .copy { margin: 0; }
+.legalLinks { margin: 8px 0 0; font-size: 13px; }
+.legalLinks a:hover { text-decoration: underline; }
 @media (max-width: 560px) { .ctaRow { flex-direction: column; gap: 12px; } .ctSupport, .ctWa { width: min(280px, 100%); } }
 
 @keyframes spin { to { transform: rotate(360deg); } }

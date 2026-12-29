@@ -618,6 +618,7 @@ export default function HowToSay() {
           <a className={s.ctWa} href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><IWhats /> Talk to the Founder</a>
         </div>
         <p className={s.copy}>© {new Date().getFullYear()} SAYIT AI</p>
+        <p className={s.legalLinks}><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
       </footer>
     </div>
   );
