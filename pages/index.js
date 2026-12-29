@@ -36,6 +36,7 @@ const DEFAULT_PACKS = [{ minutes: 5, price: '$1.99' }, { minutes: 15, price: '$4
 const PAGE_PATH = '/';
 const SUPPORT_EMAIL = 'support@sayitai.tech';
 const WHATSAPP_HREF = 'https://wa.me/17786366633';
+const GMAIL_HREF = `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}`;
 const ACADEMY_URL = 'https://voicecontrol.tech/academy';
 const FREE_CHARS = 250;            // guests and free accounts hear the first 250 characters
 const CPM = 1000;                  // about 1,000 characters of speech = 1 minute
@@ -479,6 +480,11 @@ export default function HowToSay() {
           {note && <p className={s.ok} role="status">{note}</p>}
         </section>
 
+        <div className={s.ctaRow}>
+          <a className={s.ctSupport} href={GMAIL_HREF} target="_blank" rel="noopener noreferrer"><IMail /> Contact Support</a>
+          <a className={s.ctWa} href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><IWhats /> Talk to the Founder</a>
+        </div>
+
         <nav className={s.nav} aria-label="More">
           <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
           {!me && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
@@ -613,10 +619,6 @@ export default function HowToSay() {
       )}
 
       <footer className={s.footer}>
-        <div className={s.ctaRow}>
-          <a className={s.ctSupport} href={`mailto:${SUPPORT_EMAIL}`}><IMail /> Contact Support</a>
-          <a className={s.ctWa} href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer"><IWhats /> Talk to the Founder</a>
-        </div>
         <p className={s.copy}>© {new Date().getFullYear()} SAYIT AI</p>
         <p className={s.legalLinks}><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></p>
       </footer>
