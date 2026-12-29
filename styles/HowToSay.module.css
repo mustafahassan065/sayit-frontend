@@ -130,10 +130,16 @@
 .footer { padding: 34px 5% 40px; text-align: center; color: var(--mut); font: 14px Inter, system-ui, sans-serif; }
 .ctaRow { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 12px; margin: 22px auto 4px; padding: 0 5%; }
 .ctSupport, .ctWa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 999px; font: 600 15px 'Source Serif 4', Georgia, serif; white-space: nowrap; text-decoration: none; transition: transform .15s, box-shadow .15s; }
-.ctaRow a.ctSupport, .ctaRow a.ctWa { background: #fff; color: var(--green2); border: 1px solid var(--green2); }
+.ctaRow .ctSupport, .ctaRow a.ctWa { cursor: pointer; background: #fff; color: var(--green2); border: 1px solid var(--green2); }
 .ctWa svg { color: #25d366; }
 .ctSupport:hover, .ctWa:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(8, 57, 31, .16); }
 .copy { margin: 0; }
+.founder { text-align: center; margin: 20px auto 6px; padding: 0 5%; }
+.founderLine { display: block; width: 110px; height: 2px; background: var(--gold); margin: 0 auto 18px; }
+.founderAsk { margin: 0 0 14px; font-style: italic; font-size: 19px; color: var(--ink); }
+.founderName { margin: 0; font-weight: 700; font-size: 24px; color: var(--green2); line-height: 1.2; }
+.founderRole { margin: 2px 0 0; font-size: 17px; color: var(--green2); }
+@media (max-width: 560px) { .founderAsk { font-size: 17px; } .founderName { font-size: 22px; } }
 .legalLinks { margin: 8px 0 0; font-size: 13px; }
 .legalLinks a:hover { text-decoration: underline; }
 @media (max-width: 560px) { .ctaRow { gap: 8px; padding: 0 3%; } .ctSupport, .ctWa { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 13.5px; gap: 6px; height: 40px; } .ctSupport svg, .ctWa svg { width: 17px; height: 17px; flex: none; } }
