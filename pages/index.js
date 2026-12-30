@@ -29,9 +29,9 @@ const PLANS = {
 };
 // ── Extra voice time: three one-time Stripe Payment Links. Paste each link here. Success URL of each:  https://sayitai.tech/?topup=1&session_id={CHECKOUT_SESSION_ID} ──
 const PACK_LINKS = {
-  5: 'https://buy.stripe.com/test_cNi4gy95dbDXe6ad3agIo0b',      // $1.99
-  15: 'https://buy.stripe.com/test_7sY3cubdl8rL1jofbigIo0c',    // $4.99
-  30: 'https://buy.stripe.com/test_14A6oG6X523n6DIfbigIo0d',    // $7.99
+  5: 'PASTE_5_MINUTES_PAYMENT_LINK_HERE',      // $1.99
+  15: 'PASTE_15_MINUTES_PAYMENT_LINK_HERE',    // $4.99
+  30: 'PASTE_30_MINUTES_PAYMENT_LINK_HERE',    // $7.99
 };
 const DEFAULT_PACKS = [{ minutes: 5, price: '$1.99' }, { minutes: 15, price: '$4.99' }, { minutes: 30, price: '$7.99' }];   // the server's own list (VM_PACKS) replaces this
 const PAGE_PATH = '/';
@@ -104,6 +104,7 @@ function minsText(chars, cpm = CPM) {      // the balance in minutes, which peop
 const IPlay = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="currentColor" /></svg>;
 const IPause = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" /></svg>;
 const IReplay = () => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" fill="currentColor" /></svg>;
+const IMic = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor" /><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3.5M8.5 21.5h7" /></svg>;
 const IChat = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h10a4 4 0 014 4v5a4 4 0 01-4 4h-6.5L6 20.5V17a4 4 0 01-3-3.9V8a4 4 0 014-4z" /><circle cx="8.5" cy="10.5" r=".9" fill="currentColor" stroke="none" /><circle cx="12" cy="10.5" r=".9" fill="currentColor" stroke="none" /><circle cx="15.5" cy="10.5" r=".9" fill="currentColor" stroke="none" /></svg>;
 const IWhats = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>;
 const dateFmt = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -125,6 +126,11 @@ export default function HowToSay() {
   const [playing, setPlaying] = useState(false);
   const [err, setErr] = useState('');
   const [chatOpen, setChatOpen] = useState(false);
+  useEffect(() => {
+    try { setMicOk(!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)); } catch {}
+    return () => { clearTimeout(recTimer.current); try { recStream.current?.getTracks().forEach(x => x.stop()); } catch {} };
+  }, []);
+  useEffect(() => { try { if (sessionStorage.getItem('sayit_banner') === '1') setBanner(true); } catch {} }, []);
   const [me, setMe] = useState(null);          // account + subscription (null = guest)
   const [plan, setPlan] = useState('monthly');
   const [, bump] = useState(0);
@@ -141,6 +147,10 @@ export default function HowToSay() {
   const [missionOpen, setMissionOpen] = useState(false);   // Our Mission box, opened by the link under the button
   const [gate, setGate] = useState(false);     // guest used the first free sentence: sign up for the next one
   const [paused, setPaused] = useState(false);   // the customer pressed Pause (Resume continues from the same place)
+  const [banner, setBanner] = useState(false);     // Academy banner: shown after the first successful playback, kept for the session
+  const [rec, setRec] = useState('idle');         // voice dictation: idle | rec | work
+  const [micOk, setMicOk] = useState(false);
+  const mr = useRef(null); const recChunks = useRef([]); const recTimer = useRef(null); const recDrop = useRef(false); const recStream = useRef(null);
   const [ended, setEnded] = useState(false);       // the audio finished (button: Play Again)
   const [packOpen, setPackOpen] = useState(false); // "Keep practising" pop-up with the extra-time packs
   const [packWhy, setPackWhy] = useState('more');  // 'out' (allowance used up) | 'more' (the customer chose Get more)
@@ -230,6 +240,7 @@ export default function HowToSay() {
     const src = String(e.currentTarget.currentSrc || e.currentTarget.src || '');
     if (src.startsWith('data:')) return;               // the silent unlock clip is not the voice: keep "Preparing your voice…" showing
     setPlaying(true); setPaused(false); setEnded(false); setBusy(false);
+    setBanner(true); try { sessionStorage.setItem('sayit_banner', '1'); } catch {}
     if (stm.current) { stm.current.started = true; clearTimeout(fbTimer.current); }
     if (!t0.current) return;
     const ms = Math.round(performance.now() - t0.current);
@@ -272,6 +283,46 @@ export default function HowToSay() {
       stm.current = null;
       play(url); setBusy(false);
     } catch (e) { stm.current = null; setBusy(false); setErr(MSG[e.code] || 'Something went wrong. Please try again.'); }
+  }
+  // ── voice dictation: record → text (never uses ElevenLabs); the recording is discarded right after it is converted ──
+  function releaseMic() { try { recStream.current?.getTracks().forEach(x => x.stop()); } catch {} recStream.current = null; }
+  async function startRec() {
+    if (busy || rec !== 'idle') return;
+    setErr(''); setNote(''); stopAudio();
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recStream.current = st;
+      const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => window.MediaRecorder.isTypeSupported(x)) || '';
+      const r = new window.MediaRecorder(st, type ? { mimeType: type } : undefined);
+      recChunks.current = []; recDrop.current = false;
+      r.ondataavailable = e => { if (e.data && e.data.size) recChunks.current.push(e.data); };
+      r.onstop = () => finishRec(r.mimeType || type || 'audio/webm');
+      r.start(); mr.current = r; setRec('rec');
+      recTimer.current = setTimeout(() => stopRec(false), 120000);
+    } catch (e) {
+      releaseMic(); setRec('idle');
+      setErr(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Microphone access is blocked. Please allow it in your browser settings, then try again.' : 'We could not use your microphone.');
+    }
+  }
+  function stopRec(drop) {                               // drop = true: Delete (nothing is sent anywhere)
+    clearTimeout(recTimer.current); recDrop.current = !!drop;
+    const r = mr.current;
+    if (r && r.state !== 'inactive') { if (!drop) setRec('work'); r.stop(); } else setRec('idle');
+    releaseMic();
+  }
+  async function finishRec(type) {
+    const blob = new Blob(recChunks.current, { type }); recChunks.current = [];
+    if (recDrop.current) { setRec('idle'); return; }
+    if (blob.size < 1500) { setRec('idle'); setErr('We did not hear anything. Please try again.'); return; }
+    try {
+      const r = await fetch(`${API}/voice-model/transcribe`, { method: 'POST', headers: { 'Content-Type': type }, body: blob });
+      if (!r.ok) throw new Error(r.status === 429 ? 'Please wait a moment and try again.' : 'We could not turn that into text. Please try again, or type it.');
+      const d = await r.json(); const said = String(d.text || '').trim();
+      if (!said) throw new Error('We did not hear anything. Please try again.');
+      stopAudio(); setText(prev => (prev.trim() ? prev.replace(/\s+$/, '') + ' ' : '') + said);
+      setForced('auto'); setHeard(null); setPick(false); setFound(null); setShowVoices(false); setErr(''); setGate(false);
+    } catch (e) { setErr(e.message || 'We could not turn that into text.'); }
+    setRec('idle');
   }
   function stopAudio() {                                 // the text was edited: playback stops and the button is Say It again
     clearTimeout(fbTimer.current); stm.current = null;
@@ -481,8 +532,21 @@ export default function HowToSay() {
         <section className={s.card}>
           <div className={s.field}>
             <label className={s.sr} htmlFor="vm-text">Your sentence</label>
-            <textarea id="vm-text" ref={taRef} className={s.input} rows={2} value={text} readOnly={busy} placeholder="Type or paste anything — from a sentence to an entire speech."
+            <textarea id="vm-text" ref={taRef} className={s.input} rows={2} value={text} readOnly={busy || rec !== 'idle'} placeholder="Type or paste anything — from a sentence to an entire speech."
               onChange={e => { stopAudio(); setText(e.target.value); setErr(''); setGate(false); setForced('auto'); setHeard(null); setPick(false); setFound(null); setShowVoices(false); setPackOpen(false); }} />
+            {micOk && (
+              <>
+                {rec !== 'idle' && (
+                  <div className={s.recBar} role="status" aria-live="polite">
+                    {rec === 'rec'
+                      ? <><span className={s.recWave} aria-hidden="true"><i /><i /><i /><i /><i /></span><b>Listening…</b><button type="button" className={s.recDel} onClick={() => stopRec(true)}>Delete recording</button></>
+                      : <><i className={s.recSpin} aria-hidden="true" /><b>Transcribing…</b></>}
+                  </div>
+                )}
+                <button type="button" className={`${s.mic} ${rec === 'rec' ? s.micOn : ''}`} onClick={() => (rec === 'rec' ? stopRec(false) : startRec())}
+                  disabled={busy || rec === 'work'} aria-pressed={rec === 'rec'} aria-label={rec === 'rec' ? 'Stop recording' : 'Speak instead of typing'}><IMic /></button>
+              </>
+            )}
           </div>
           {!subscribed && key.length > FREE_CHARS && (
             <p className={s.longNote}>Preparing a longer speech? Preview the first {FREE_CHARS} characters for free, or unlock your entire speech.<br />
@@ -494,16 +558,13 @@ export default function HowToSay() {
           <div className={`${s.wave} ${playing || busy ? s.waveOn : ''}`} aria-hidden="true">
             {BARS.map((h, i) => <i key={i} style={{ height: h, '--i': i % 12 }} />)}
           </div>
-          <button type="button" className={s.hear} onClick={mainClick} disabled={busy || working}>
+          <button type="button" className={s.hear} onClick={mainClick} disabled={busy || working || rec !== 'idle'}>
             {busy ? <><i className={s.spin} aria-hidden="true" /> Preparing…</>
               : playing ? <><IPause /> Pause</>
               : paused ? <><IPlay /> Resume</>
               : ended ? <><IReplay /> Play Again</>
               : <><IPlay /> Say It</>}
           </button>
-          {ended && !busy && (
-            <p className={s.academy}>Want to sound like this yourself? <a href={ACADEMY_URL} target="_blank" rel="noopener noreferrer">Enroll in Voice Control Academy →</a></p>
-          )}
           {(busy || found) && (
             <div className={s.think} aria-live="polite">
               {!found && (
@@ -566,6 +627,13 @@ export default function HowToSay() {
           </p>
         )}
         {subscribed && <p className={s.free}><b>{minsText(avail, cpm)}</b> remaining · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
+        {banner && (
+          <aside className={s.banner} aria-label="Voice Control Academy">
+            <h2>Want to sound like this in real life?</h2>
+            <p>Discover the method behind <em>Voice Control</em>, developed through eight years of phonetic research.</p>
+            <a href={ACADEMY_URL} target="_blank" rel="noopener noreferrer">Explore Voice Control Academy →</a>
+          </aside>
+        )}
         <div className={s.ctaRow}>
           <div className={s.ctCol}>
             <button type="button" className={s.ctSupport} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}><IChat /> Chat with Support</button>
