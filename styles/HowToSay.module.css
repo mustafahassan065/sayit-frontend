@@ -154,12 +154,19 @@
 .mic:hover:not(:disabled) { background: #eef4ee; }
 .mic:disabled { opacity: .4; cursor: default; }
 .micOn { background: #eef4ee; animation: micPulse 1.5s ease-out infinite; }
-.recBar { display: flex; align-items: center; gap: 10px; padding: 0 62px 12px 22px; text-align: left; font: 600 15px Inter, system-ui, sans-serif; color: var(--green2); animation: fadeUp .2s ease both; }
+.recBar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 0 14px 12px 22px; text-align: left; font: 600 15px Inter, system-ui, sans-serif; color: var(--green2); animation: fadeUp .2s ease both; }
+.recTxt { font-weight: 600; }
+.recTime { display: inline-block; min-width: 2.6em; font-variant-numeric: tabular-nums; color: #c62828; }
+.stopBtn { margin-left: auto; display: inline-flex; align-items: center; gap: 9px; padding: 11px 20px; border: 0; border-radius: 999px; background: #d32f2f; color: #fff; cursor: pointer; font: 700 15px Inter, system-ui, sans-serif; box-shadow: 0 2px 10px rgba(211, 47, 47, .35); animation: stopPulse 1.6s ease-out infinite; }
+.stopBtn:hover { background: #b71c1c; }
+.stopBtn:focus-visible { outline: 3px solid #f4b4b4; outline-offset: 2px; }
+.stopSq { display: block; width: 13px; height: 13px; border-radius: 2px; background: #fff; }
+@keyframes stopPulse { 0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, .45); } 100% { box-shadow: 0 0 0 14px rgba(211, 47, 47, 0); } }
 .recWave { display: inline-flex; align-items: center; gap: 3px; height: 22px; }
-.recWave i { display: block; width: 3px; height: 100%; border-radius: 3px; background: linear-gradient(180deg, var(--gold2), var(--gold)); transform-origin: center; animation: recBar 1s ease-in-out infinite; }
+.recWave i { display: block; width: 4px; height: 100%; border-radius: 3px; background: linear-gradient(180deg, #e57373, #d32f2f); transform-origin: center; animation: recBar 1s ease-in-out infinite; }
 .recWave i:nth-child(2) { animation-delay: .15s; } .recWave i:nth-child(3) { animation-delay: .3s; } .recWave i:nth-child(4) { animation-delay: .45s; } .recWave i:nth-child(5) { animation-delay: .6s; }
 .recSpin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #cfdccf; border-top-color: var(--green2); animation: spin .8s linear infinite; }
-.recDel { margin-left: auto; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 500 14px Inter, system-ui, sans-serif; color: var(--mut); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.recDel { margin-left: 0; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 500 14px Inter, system-ui, sans-serif; color: var(--mut); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
 .recDel:hover { color: var(--green2); }
 @keyframes recBar { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(13, 79, 46, .28); } 100% { box-shadow: 0 0 0 14px rgba(13, 79, 46, 0); } }

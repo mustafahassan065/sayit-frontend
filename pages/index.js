@@ -92,6 +92,7 @@ const toUrl = b64 => {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' }));
 };
+const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 const norm = t => t.trim().replace(/\s+/g, ' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function minsText(chars, cpm = CPM) {      // the balance in minutes, which people understand better than characters
@@ -149,7 +150,14 @@ export default function HowToSay() {
   const [paused, setPaused] = useState(false);   // the customer pressed Pause (Resume continues from the same place)
   const [banner, setBanner] = useState(false);     // Academy banner: shown after the first successful playback, kept for the session
   const [rec, setRec] = useState('idle');         // voice dictation: idle | rec | work
+  const [recSec, setRecSec] = useState(0);         // running recording timer (seconds)
   const [micOk, setMicOk] = useState(false);
+  useEffect(() => {                                      // running timer while recording
+    if (rec !== 'rec') return undefined;
+    setRecSec(0);
+    const id = setInterval(() => setRecSec(n => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [rec]);
   const mr = useRef(null); const recChunks = useRef([]); const recTimer = useRef(null); const recDrop = useRef(false); const recStream = useRef(null);
   const [ended, setEnded] = useState(false);       // the audio finished (button: Play Again)
   const [packOpen, setPackOpen] = useState(false); // "Keep practising" pop-up with the extra-time packs
@@ -203,8 +211,10 @@ export default function HowToSay() {
     if (q.get('plan') === 'weekly' || q.get('plan') === 'monthly') setPlan(q.get('plan'));
     const sid = q.get('session_id');
     const isTopup = q.get('topup') === '1';
+    const wantAcct = q.get('account') === '1';
     (async () => {
       let m = await loadMe();
+      if (wantAcct) { if (m) setAcct(true); else login(`${PAGE_PATH}?account=1`); }
       if (m && !restored.current && (m.voicePref === 'female' || m.voicePref === 'male')) { setVc(m.voicePref); try { localStorage.setItem('vm_voice', m.voicePref); } catch {} }   // remembered voice
       if (sid && tok()) {                       // customer just came back from Stripe
         setWorking(true);
@@ -539,12 +549,15 @@ export default function HowToSay() {
                 {rec !== 'idle' && (
                   <div className={s.recBar} role="status" aria-live="polite">
                     {rec === 'rec'
-                      ? <><span className={s.recWave} aria-hidden="true"><i /><i /><i /><i /><i /></span><b>Listening…</b><button type="button" className={s.recDel} onClick={() => stopRec(true)}>Delete recording</button></>
-                      : <><i className={s.recSpin} aria-hidden="true" /><b>Transcribing…</b></>}
+                      ? <><span className={s.recWave} aria-hidden="true"><i /><i /><i /><i /><i /></span><b className={s.recTxt}>Listening… <span className={s.recTime}>{clock(recSec)}</span></b>
+                        <button type="button" className={s.recDel} onClick={() => stopRec(true)}>Delete</button>
+                        <button type="button" className={s.stopBtn} onClick={() => stopRec(false)} aria-label="Stop recording"><i className={s.stopSq} aria-hidden="true" /> Stop Recording</button></>
+                      : <><i className={s.recSpin} aria-hidden="true" /><b className={s.recTxt}>Transcribing…</b></>}
                   </div>
                 )}
-                <button type="button" className={`${s.mic} ${rec === 'rec' ? s.micOn : ''}`} onClick={() => (rec === 'rec' ? stopRec(false) : startRec())}
-                  disabled={busy || rec === 'work'} aria-pressed={rec === 'rec'} aria-label={rec === 'rec' ? 'Stop recording' : 'Speak instead of typing'}><IMic /></button>
+                {rec === 'idle' && (
+                  <button type="button" className={s.mic} onClick={startRec} disabled={busy} aria-label="Speak instead of typing"><IMic /></button>
+                )}
               </>
             )}
           </div>
