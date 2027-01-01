@@ -43,6 +43,7 @@ const CPM = 1000;                  // about 1,000 characters of speech = 1 minut
 const FREE_TOTAL = 2;
 const SEALS = '/say-it-ai-seals.png';   // the logo in the public folder
 const USAGE = '1 minute of voice per day · Unlimited replays';
+const USAGE_WEEKLY = '5 minutes of voice per week · Unlimited replays';
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const VOICE_OPTS = [['male', 'Male'], ['female', 'Female']];
 const CTX_OPTS = [['business', 'Business meeting'], ['presentation', 'Presentation'], ['interview', 'Job interview'], ['romantic', 'Romantic date'],
@@ -631,7 +632,7 @@ export default function HowToSay() {
             </button>
           ))}
         </div>
-        <p className={s.feat}>{USAGE}</p>
+        <p className={s.feat}>{plan === 'weekly' ? USAGE_WEEKLY : USAGE}</p>
         <button type="button" className={s.subscribe} onClick={subscribe} disabled={working}>
           Subscribe for {PLANS[plan].price}/{PLANS[plan].per}
         </button>
@@ -934,7 +935,7 @@ export default function HowToSay() {
           <div className={s.modal}>
             <button type="button" className={s.x} aria-label="Close" onClick={() => setPackOpen(false)}>×</button>
             <h2 id="pk-h" className={s.mh}>Keep practising</h2>
-            {packWhy === 'out' && <p className={s.mp}>You&rsquo;ve used today&rsquo;s included voice allowance.</p>}
+            {packWhy === 'out' && <p className={s.mp}>You&rsquo;ve used your included voice time.</p>}
             <p className={s.mq}>Need more time to prepare?</p>
             <div className={s.packs} role="radiogroup" aria-label="Extra practice">
               {packs.map((p, i) => (
@@ -944,7 +945,7 @@ export default function HowToSay() {
               ))}
             </div>
             <button type="button" className={s.subscribe} onClick={() => buyPack(pack.minutes)}>Buy extra minutes</button>
-            <p className={s.mwait}>Or wait until your daily allowance renews{me?.resetsAt ? ` (${timeFmt(me.resetsAt)})` : ''}.</p>
+            <p className={s.mwait}>Or wait until your allowance renews{me?.resetsAt ? ` (${timeFmt(me.resetsAt)})` : ''}.</p>
             <ul className={s.perks}>
               <li>No additional subscription required.</li>
               <li>Purchased minutes carry over.</li>
