@@ -41,7 +41,7 @@ const ACADEMY_URL = 'https://voicecontrol.tech/academy';
 const FREE_CHARS = 250;            // guests and free accounts hear the first 250 characters
 const CPM = 1000;                  // about 1,000 characters of speech = 1 minute
 const FREE_TOTAL = 2;
-const SEALS = '/say-it-ai-seals2.png';   // the logo in the public folder
+const SEALS = '/say-it-ai-seals.png';   // the logo in the public folder
 const USAGE = '1 minute of voice per day · Unlimited replays';
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const VOICE_OPTS = [['male', 'Male'], ['female', 'Female']];
