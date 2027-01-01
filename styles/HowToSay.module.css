@@ -269,3 +269,6 @@
 .mrNote { margin: 4px 0 0; font-size: 14px; color: var(--mut); }
 @media (max-width: 520px) { .mrRow { align-items: flex-start; flex-direction: column; } .mrBtns { width: 100%; } .mrMenu { right: auto; left: 0; } }
 @media (min-width: 1200px) { .mrPanel { margin-top: 66px; } }
+
+/* ── update 5: subscription offer list ── */
+.offerList { list-style: none; margin: 0 auto 22px; padding: 0; width: fit-content; max-width: 100%; text-align: left; font-size: clamp(17px, 3.1vw, 21px); line-height: 1.9; }

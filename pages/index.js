@@ -38,10 +38,11 @@ const PAGE_PATH = '/';
 const SUPPORT_EMAIL = 'support@sayitai.tech';
 const WHATSAPP_HREF = 'https://wa.me/17786366633';
 const ACADEMY_URL = 'https://voicecontrol.tech/academy';
-const FREE_CHARS = 250;            // guests and free accounts hear the first 250 characters
+const FREE_CHARS = 150;            // the free trial: at most 150 characters per sentence (the server's number, me.freeChars, replaces this)
+const PAID_CHARS = 2000;           // a paid generation: at most 2,000 characters (me.maxChars replaces this)
 const CPM = 1000;                  // about 1,000 characters of speech = 1 minute
 const FREE_TOTAL = 2;
-const SEALS = '/say-it-ai-seals.png';   // the logo in the public folder
+const SEALS = '/say-it-ai-seals2.png';   // the logo in the public folder
 const USAGE = '1 minute of voice per day · Unlimited replays';
 const USAGE_WEEKLY = '5 minutes of voice per week · Unlimited replays';
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -61,7 +62,10 @@ const MSG = {
   rate_limited: 'Please wait a moment and try again.',
   ip_limit: 'Too many free trials were used from this network today. Please subscribe, or try again tomorrow.',
   busy: 'The free demo is very busy right now. Please try again later.',
-  daily_limit: 'You need more voice generation time to hear the full text.',
+  daily_limit: 'You need more voice generation time to complete this request.',
+  too_long: 'Your text is too long. Please shorten it to 2,000 characters or generate it in sections.',
+  too_long_free: 'Your text is too long. Please shorten it to 150 characters, or subscribe to generate up to 2,000 characters.',
+  paid_only: 'Different voices and speaking contexts are part of the SAYIT subscription.',
   unavailable: 'The voice is not available right now. Nothing was used. Please try again in a moment.',
   stripe_unavailable: 'We could not reach the payment system. Please try again in a moment.',
   no_subscription: 'We could not find an active subscription for your account.',
@@ -147,7 +151,7 @@ export default function HowToSay() {
   }, []);
   useEffect(() => { try { if (sessionStorage.getItem('sayit_banner') === '1') setBanner(true); } catch {} }, []);
   const [me, setMe] = useState(null);          // account + subscription (null = guest)
-  const [plan, setPlan] = useState('monthly');
+  const [planSel, setPlan] = useState('weekly');
   const [, bump] = useState(0);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [working, setWorking] = useState(false);
@@ -500,6 +504,8 @@ export default function HowToSay() {
     setErr(''); setNote(''); setShort(false); setSuggest(null); setCorr(null); setAcct(false); setRecsOpen(false); stopRecAudio(); setGate(false); setPick(false); setPaused(false); setEnded(false); setPackOpen(false);
     t0.current = performance.now(); srv.current = null;
     if (!kk) { setErr(MSG.empty); return; }
+    const lim = subscribed ? (me?.maxChars || PAID_CHARS) : (me?.freeChars || FREE_CHARS);       // nothing is ever cut: a text over the limit is refused here and again on the server
+    if (kk.length > lim) { setErr(subscribed ? MSG.too_long.replace('2,000', lim.toLocaleString('en-US')) : MSG.too_long_free.replace('150', String(lim))); return; }
     const cKey = `${kk}|${vUse}|${ctxUse}`;
     curCk.current = cKey;
     const a = audio.current;
@@ -568,7 +574,8 @@ export default function HowToSay() {
     stopAudio(); setText(corr.from); setCorr(null); setErr(''); setForced('auto'); setHeard(null); setFound(null); setShowVoices(false);
   }
 
-  async function subscribe() {
+  async function subscribe(pk) {
+    const plan = pk === 'weekly' || pk === 'monthly' ? pk : planSel;
     if (!me) { login(`${PAGE_PATH}?plan=${plan}`, 'signup'); return; }
     if (subscribed || working) return;
     saveResume(); setWorking(true); setErr(''); setNote('');
@@ -597,7 +604,7 @@ export default function HowToSay() {
     window.location.href = `${link}?client_reference_id=${encodeURIComponent(me.userId)}&prefilled_email=${encodeURIComponent(me.email || '')}`;
   }
   async function already() {
-    if (!tok() || !me) { login(`${PAGE_PATH}?plan=${plan}`); return; }
+    if (!tok() || !me) { login(`${PAGE_PATH}?plan=${planSel}`); return; }
     setWorking(true); setErr('');
     try { const m = await api('sync', { auth: true }); setMe(m); setNote("You're all set! Your subscription is active."); setAcct(false); }
     catch (e) { setErr(MSG[e.code] || 'Something went wrong. Please try again.'); setAcct(false); }
@@ -620,23 +627,22 @@ export default function HowToSay() {
   const pack = packs[Math.min(packSel, packs.length - 1)];
 
   const offer = (
-    <section id="pricing" className={`${s.paywall} ${exhausted ? s.offerIn : ''}`} ref={pricingRef} aria-label="Pricing">
+    <section id="pricing" className={`${s.paywall} ${exhausted ? s.offerIn : ''}`} ref={pricingRef} aria-label="Subscription offer">
       <div className={s.pwIn}>
-        <h2 className={s.h2}>{exhausted ? 'You’ve used your free sentences.' : 'Pricing'}</h2>
-        <p className={s.pwSub}>{exhausted ? 'You can replay your last sentence as often as you like. Choose a plan to hear new sentences.' : 'Choose a plan. Cancel anytime.'}</p>
-        <div className={s.plans} role="radiogroup" aria-label="Plan">
-          {Object.entries(PLANS).map(([k, p]) => (
-            <button key={k} type="button" role="radio" aria-checked={plan === k} className={`${s.plan} ${plan === k ? s.planOn : ''}`} onClick={() => setPlan(k)}>
-              <span className={s.planTop}><i className={s.radio} /> <span>{p.name}</span>{p.badge && <em className={s.badge}>{p.badge}</em>}</span>
-              <span className={s.price}>{p.price}<small> / {p.per}</small></span>
-            </button>
-          ))}
-        </div>
-        <p className={s.feat}>{plan === 'weekly' ? USAGE_WEEKLY : USAGE}</p>
-        <button type="button" className={s.subscribe} onClick={subscribe} disabled={working}>
-          Subscribe for {PLANS[plan].price}/{PLANS[plan].per}
+        <h2 className={s.h2}>Sound confident when it matters most.</h2>
+        <p className={s.pwSub}>Prepare for your next interview, presentation, important meeting or date.</p>
+        <ul className={s.offerList}>
+          <li>✓ 5 minutes of voice generation every week</li>
+          <li>✓ Approximately 60 short sentences</li>
+          <li>✓ Different voices and speaking contexts</li>
+          <li>✓ Save and replay your recordings</li>
+        </ul>
+        <button type="button" className={s.subscribe} onClick={() => subscribe('weekly')} disabled={working}>
+          Continue with SAYIT — US$4.99/week
         </button>
-        <p className={s.fine}>USD · {PLANS[plan].note} · Cancel anytime · Secure payment by Stripe</p>
+        <p className={s.fine}>Renews weekly. Cancel anytime.</p>
+        <button type="button" className={s.link} onClick={() => subscribe('monthly')} disabled={working}>Prefer monthly? US$9.99/month · 1 minute of voice per day</button>
+        {exhausted && <p className={s.fine}>You can replay your free sentences as often as you like.</p>}
         {me && <button type="button" className={s.link} onClick={already} disabled={working}>I already subscribed. Check my payment</button>}
       </div>
     </section>
@@ -821,13 +827,6 @@ export default function HowToSay() {
           {corr && !suggest && (
             <p className={s.corr} role="status">Spelling corrected{changedWords(corr.from, corr.to).length ? `: ${changedWords(corr.from, corr.to).map(([a, b]) => `${a} → ${b}`).join(', ')}` : ''}. <button type="button" className={s.link2} onClick={undoCorrection}>Undo</button></p>
           )}
-          {!subscribed && key.length > FREE_CHARS && (
-            <p className={s.longNote}>Preparing a longer speech? Preview the first {FREE_CHARS} characters for free, or unlock your entire speech.<br />
-              <button type="button" className={s.link2} onClick={() => sayIt()} disabled={busy}>Free Preview</button>
-              <span aria-hidden="true"> · </span>
-              <button type="button" className={s.link2} onClick={subscribe}>Unlock Full Speech</button>
-            </p>
-          )}
           <div className={`${s.wave} ${playing || busy ? s.waveOn : ''}`} aria-hidden="true">
             {BARS.map((h, i) => <i key={i} style={{ height: h, '--i': i % 12 }} />)}
           </div>
@@ -858,8 +857,12 @@ export default function HowToSay() {
           )}
           {!busy && hasAudio && (
             <div className={s.after}>
-              <button type="button" className={s.link2} aria-expanded={showVoices} onClick={() => setShowVoices(o => !o)}>Try another voice</button>
-              {heard && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.link2} aria-expanded={pick} onClick={() => setPick(o => !o)}>Not right? Change context</button></>}
+              {subscribed ? (<>
+                <button type="button" className={s.link2} aria-expanded={showVoices} onClick={() => setShowVoices(o => !o)}>Try another voice</button>
+                {heard && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.link2} aria-expanded={pick} onClick={() => setPick(o => !o)}>Not right? Change context</button></>}
+              </>) : (
+                <button type="button" className={s.link2} onClick={() => pricingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Other voices and speaking contexts are available with a subscription</button>
+              )}
               {showVoices && (
                 <div className={s.segRow}>
                   <div className={s.seg} role="radiogroup" aria-label="Voice">
@@ -881,7 +884,7 @@ export default function HowToSay() {
           {short && (
             <div className={s.short} role="alert">
               <b>{MSG.daily_limit}</b>
-              <button type="button" className={s.gateMain} onClick={() => openPacks('out')}>Get more minutes</button>
+              <button type="button" className={s.gateMain} onClick={() => openPacks('out')}>Get More Minutes</button>
             </div>
           )}
           {err && <p className={s.err} role="alert">{err}</p>}
@@ -902,8 +905,8 @@ export default function HowToSay() {
         )}
         {!subscribed && !pending && (
           <p className={s.free}>
-            {!me ? (demoUsed ? 'Your first sentence was free. Sign up to hear your second one.' : 'Try 2 sentences free. No credit card required.')
-              : freeLeft > 0 ? `You have ${freeLeft} free sentence${freeLeft === 1 ? '' : 's'} remaining.` : ''}
+            {!me ? (demoUsed ? '1 free sentence remaining. Sign up free to use it.' : 'Try 2 sentences free. No credit card required.')
+              : freeLeft > 0 ? `${freeLeft} free sentence${freeLeft === 1 ? '' : 's'} remaining` : ''}
           </p>
         )}
         {subscribed && <p className={s.free}><b>{remLine(availSecs)}</b> · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
