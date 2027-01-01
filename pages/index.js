@@ -41,8 +41,8 @@ const ACADEMY_URL = 'https://voicecontrol.tech/academy';
 const FREE_CHARS = 250;            // guests and free accounts hear the first 250 characters
 const CPM = 1000;                  // about 1,000 characters of speech = 1 minute
 const FREE_TOTAL = 2;
-const SEALS = 'data:image/png;base64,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';   // seals logo (also delivered as say-it-ai-seals.png)
-const USAGE = '1,000 characters per day · Unlimited replays';
+const SEALS = '/say-it-ai-seals2.png';   // the logo in the public folder
+const USAGE = '1 minute of voice per day · Unlimited replays';
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const VOICE_OPTS = [['male', 'Male'], ['female', 'Female']];
 const CTX_OPTS = [['business', 'Business meeting'], ['presentation', 'Presentation'], ['interview', 'Job interview'], ['romantic', 'Romantic date'],
@@ -60,6 +60,7 @@ const MSG = {
   rate_limited: 'Please wait a moment and try again.',
   ip_limit: 'Too many free trials were used from this network today. Please subscribe, or try again tomorrow.',
   busy: 'The free demo is very busy right now. Please try again later.',
+  daily_limit: 'You need more voice generation time to hear the full text.',
   unavailable: 'The voice is not available right now. Nothing was used. Please try again in a moment.',
   stripe_unavailable: 'We could not reach the payment system. Please try again in a moment.',
   no_subscription: 'We could not find an active subscription for your account.',
@@ -96,12 +97,23 @@ const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 const h32 = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };   // short fingerprint: the page remembers WHICH sentences were heard, never the text
 const norm = t => t.trim().replace(/\s+/g, ' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function minsText(chars, cpm = CPM) {      // the balance in minutes, which people understand better than characters
-  if (chars <= 0) return 'No voice time left today';
-  const m = chars / cpm;
-  if (m < 0.5) return 'Less than 1 minute of voice generation';
-  const n = Math.max(1, Math.round(m));
-  return `About ${n} minute${n === 1 ? '' : 's'} of voice generation`;
+function fmtSecs(n) {                      // exact time: "42 seconds" under a minute, then "1 min 20 sec"
+  n = Math.max(0, Math.round(n));
+  if (n < 60) return `${n} second${n === 1 ? '' : 's'}`;
+  const m = Math.floor(n / 60); const r = n % 60;
+  return r ? `${m} min ${r} sec` : `${m} minute${m === 1 ? '' : 's'}`;
+}
+const remLine = n => (n <= 0 ? 'No voice time remaining' : `${fmtSecs(n)} of voice generation remaining`);
+const dayLabel = ms => {
+  const d = new Date(ms); const n = new Date(); const sod = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((sod(n) - sod(d)) / 864e5);
+  return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : dateFmt(ms);
+};
+const clip = (t, n = 90) => { const x = String(t || '').replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x; };
+function changedWords(a, b) {            // the words a spelling correction changed, for the small note
+  const x = String(a).split(/\s+/); const y = String(b).split(/\s+/); const out = [];
+  x.forEach((w, i) => { if (y[i] && w !== y[i] && out.length < 3) out.push([w.replace(/^\W+|\W+$/g, ''), y[i].replace(/^\W+|\W+$/g, '')]); });
+  return out;
 }
 const IPlay = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3.5v17l14-8.5z" fill="currentColor" /></svg>;
 const IPause = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" /></svg>;
@@ -146,6 +158,15 @@ export default function HowToSay() {
   const stepTimer = useRef(null);
   const foundTimer = useRef(null);
   const [acct, setAcct] = useState(false);     // My Account panel
+  const [suggest, setSuggest] = useState(null);  // an unfinished sentence: { text, original }  (nothing is generated or charged until the user chooses)
+  const [corr, setCorr] = useState(null);        // an automatic spelling correction: { from, to }  (with Undo)
+  const [short, setShort] = useState(false);     // not enough voice time for this text
+  const [recsOpen, setRecsOpen] = useState(false);   // My Recordings panel
+  const [recs, setRecs] = useState(null);            // { items, save }
+  const [recQ, setRecQ] = useState(''); const [recCtx, setRecCtx] = useState(''); const [recFav, setRecFav] = useState(false); const [recFrom, setRecFrom] = useState('');
+  const [recMenu, setRecMenu] = useState(0); const [recRen, setRecRen] = useState(null); const [recPlay, setRecPlay] = useState(0); const [recBusy, setRecBusy] = useState(0);
+  const [recClear, setRecClear] = useState(false); const [recMsg, setRecMsg] = useState('');
+  const keepText = useRef(''); const recAudio = useRef(null); const recUrls = useRef(new Map());
   const [missionOpen, setMissionOpen] = useState(false);   // Our Mission box, opened by the link under the button
   const [gate, setGate] = useState(false);     // guest used the first free sentence: sign up for the next one
   const [paused, setPaused] = useState(false);   // the customer pressed Pause (Resume continues from the same place)
@@ -181,7 +202,8 @@ export default function HowToSay() {
   const lock = useRef(false);        // one request at a time: a double click can never start two generations
   useEffect(() => {                  // the box grows with the text, so a whole speech can be pasted and read
     const el = taRef.current; if (!el) return;
-    el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight + 2, 560)}px`;
+    const max = window.innerWidth < 600 ? 230 : 320;            // the box stops growing here and scrolls inside, so a whole speech never pushes the page down
+    el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight + 2, max)}px`;
   });
   const t0 = useRef(0);              // moment the button was pressed (to measure the time to the first spoken word)
   const srv = useRef(null);          // the server's own timing for that request
@@ -194,12 +216,87 @@ export default function HowToSay() {
   const subscribed = !!me?.subscribed;
   const freeLeft = me ? (me.freeLeft ?? FREE_TOTAL) : FREE_TOTAL;
   const avail = me ? Math.max(0, (me.dailyLimit || 0) - (me.usedToday || 0)) + (me.topupLeft || 0) : 0;
+  const availSecs = me ? (me.remainingSeconds ?? Math.round(avail * 60 / (me.charsPerMinute || CPM))) : 0;   // exact seconds, from the server
 
   const loadMe = useCallback(async () => {
     if (!tok()) { setMe(null); return null; }
     try { const m = await api(`me?anon=${encodeURIComponent(anonId())}`, { method: 'GET', auth: true }); setMe(m); return m; }
     catch { setMe(null); return null; }
   }, []);
+
+  // clicking anywhere outside the open panel (My Account / My Recordings) closes it; so does Escape
+  useEffect(() => {
+    if (!acct && !recsOpen) return undefined;
+    const away = e => { const t = e.target; if (t && t.closest && t.closest('[data-keep]')) return; setAcct(false); setRecsOpen(false); setRecMenu(0); stopRecAudio(); };
+    const esc = e => { if (e.key === 'Escape') { setAcct(false); setRecsOpen(false); setRecMenu(0); stopRecAudio(); } };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [acct, recsOpen]);
+
+  const authH = () => { const t = tok(); return t ? { Authorization: `Bearer ${t}` } : {}; };
+  async function loadRecs() {
+    const p = new URLSearchParams();
+    if (recQ.trim()) p.set('q', recQ.trim());
+    if (recCtx) p.set('ctx', recCtx);
+    if (recFav) p.set('fav', '1');
+    if (recFrom) { p.set('frm', recFrom); p.set('to', recFrom); }
+    try { setRecs(await api(`recordings${p.toString() ? `?${p}` : ''}`, { method: 'GET', auth: true })); } catch (e) { if (e.status === 401) { setMe(null); setRecsOpen(false); } }
+  }
+  useEffect(() => {
+    if (!recsOpen || !me) return undefined;
+    const id = setTimeout(loadRecs, recs ? 250 : 0);
+    return () => clearTimeout(id);
+  }, [recsOpen, recQ, recCtx, recFav, recFrom, !!me]); // eslint-disable-line react-hooks/exhaustive-deps
+  function stopRecAudio() { try { recAudio.current?.pause(); } catch {} setRecPlay(0); }
+  async function recBlob(id) {
+    if (recUrls.current.has(id)) return recUrls.current.get(id);
+    const r = await fetch(`${API}/voice-model/recordings/${id}/audio`, { headers: authH() });
+    if (!r.ok) throw new Error('audio');
+    const u = URL.createObjectURL(await r.blob()); recUrls.current.set(id, u); return u;
+  }
+  async function playRec(id) {                       // replaying a saved recording never uses voice time
+    const a = recAudio.current; if (!a) return;
+    if (recPlay === id) { stopRecAudio(); return; }
+    stopAudio(); setRecMsg(''); setRecBusy(id);
+    try { const u = await recBlob(id); a.src = u; await a.play(); setRecPlay(id); } catch { setRecPlay(0); setRecMsg('We could not play that recording.'); }
+    setRecBusy(0);
+  }
+  async function dlRec(it) {
+    try { const u = await recBlob(it.id); const a = document.createElement('a'); a.href = u; a.download = `SAYIT-recording-${it.id}.mp3`; document.body.appendChild(a); a.click(); a.remove(); }
+    catch { setRecMsg('We could not download that recording.'); }
+  }
+  async function favRec(it) {
+    setRecs(r => (r ? { ...r, items: r.items.map(x => (x.id === it.id ? { ...x, favorite: !it.favorite } : x)) } : r));
+    try { await api(`recordings/${it.id}`, { method: 'PATCH', auth: true, body: { favorite: !it.favorite } }); } catch { loadRecs(); }
+  }
+  async function renameRec() {
+    const r = recRen; setRecRen(null); if (!r) return;
+    try { await api(`recordings/${r.id}`, { method: 'PATCH', auth: true, body: { title: r.title } }); } catch { setRecMsg('We could not rename that recording.'); }
+    loadRecs();
+  }
+  async function delRec(it) {
+    setRecMenu(0); if (recPlay === it.id) stopRecAudio();
+    try { await api(`recordings/${it.id}`, { method: 'DELETE', auth: true }); const u = recUrls.current.get(it.id); if (u) { URL.revokeObjectURL(u); recUrls.current.delete(it.id); } } catch { setRecMsg('We could not delete that recording.'); }
+    loadRecs();
+  }
+  async function practice(it) {                      // reopen the text in SAYIT to practise it again
+    setRecMenu(0);
+    try {
+      const d = await api(`recordings/${it.id}`, { method: 'GET', auth: true });
+      stopAudio(); stopRecAudio(); setText(d.text || it.text); setErr(''); setNote(''); setSuggest(null); setCorr(null); setShort(false); setForced('auto'); setHeard(null); setFound(null); setShowVoices(false); setGate(false);
+      setRecsOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => taRef.current?.focus(), 350);
+    } catch { setRecMsg('We could not open that recording.'); }
+  }
+  async function toggleSave() {
+    const next = !(recs ? recs.save : true);
+    setRecs(r => (r ? { ...r, save: next } : r));
+    try { await api('recordings/settings', { auth: true, body: { save: next } }); setMe(m => (m ? { ...m, saveHistory: next } : m)); } catch { loadRecs(); }
+  }
+  async function clearRecs(keepFavorites) {
+    setRecClear(false); stopRecAudio();
+    try { await api('recordings/clear', { auth: true, body: { keepFavorites } }); recUrls.current.forEach(u => URL.revokeObjectURL(u)); recUrls.current.clear(); } catch { setRecMsg('We could not clear your history.'); }
+    loadRecs();
+  }
 
   useEffect(() => {
     let pend = null;
@@ -289,7 +386,9 @@ export default function HowToSay() {
     try { console.debug('[SAIT] time to first spoken word:', ms, 'ms', srv.current ? `(server analysis ${srv.current.analysisMs} ms)` : '(replay)'); } catch {}
     try { if (window.ym) window.ym(YM_ID, 'params', { first_word_ms: ms, analysis_ms: srv.current?.analysisMs, streamed: !!stm.current }); } catch {}
   }
-  function onEnded() {
+  function onEnded(e) {
+    const src = String((e && e.currentTarget && (e.currentTarget.currentSrc || e.currentTarget.src)) || '');
+    if (src.startsWith('data:')) return;                 // the silent unlock clip ended: that is not a finished recording
     setPlaying(false); setPaused(false); setEnded(true);
     const st = stm.current;
     if (st && st.started && !st.saved) {                 // the server now holds the whole recording: keep a copy so Replay is instant and free
@@ -362,7 +461,7 @@ export default function HowToSay() {
       if (!r.ok) throw new Error(r.status === 429 ? 'Please wait a moment and try again.' : 'We could not turn that into text. Please try again, or type it.');
       const d = await r.json(); const said = String(d.text || '').trim();
       if (!said) throw new Error('We did not hear anything. Please try again.');
-      stopAudio(); setText(prev => (prev.trim() ? prev.replace(/\s+$/, '') + ' ' : '') + said);
+      stopAudio(); setText(prev => (prev.trim() ? prev.replace(/\s+$/, '') + ' ' : '') + said); setSuggest(null); setCorr(null); setShort(false);
       setForced('auto'); setHeard(null); setPick(false); setFound(null); setShowVoices(false); setErr(''); setGate(false);
     } catch (e) { setErr(e.message || 'We could not turn that into text.'); }
     setRec('idle');
@@ -393,13 +492,14 @@ export default function HowToSay() {
     try { await sayItRun(opts); } finally { lock.current = false; }
   }
   async function sayItRun(opts = {}) {
+    const kk = opts.text != null ? norm(opts.text) : key;      // a chosen suggestion is used at once (the text box updates a moment later)
     const ctxUse = opts.ctx || forced;            // a correction chosen by the user, or the AI's own choice
     const vUse = opts.voice || vc;                // a voice switch for the same sentence (the same plan, another voice)
     const fromCtx = opts.ctx ? lastCtx.current : '';
-    setErr(''); setNote(''); setAcct(false); setGate(false); setPick(false); setPaused(false); setEnded(false); setPackOpen(false);
+    setErr(''); setNote(''); setShort(false); setSuggest(null); setCorr(null); setAcct(false); setRecsOpen(false); stopRecAudio(); setGate(false); setPick(false); setPaused(false); setEnded(false); setPackOpen(false);
     t0.current = performance.now(); srv.current = null;
-    if (!key) { setErr(MSG.empty); return; }
-    const cKey = `${key}|${vUse}|${ctxUse}`;
+    if (!kk) { setErr(MSG.empty); return; }
+    const cKey = `${kk}|${vUse}|${ctxUse}`;
     curCk.current = cKey;
     const a = audio.current;
     if (cache.current.has(cKey)) { play(cache.current.get(cKey)); return; }   // Play Again: instant, free, never touches the server
@@ -407,7 +507,7 @@ export default function HowToSay() {
     if (a) { a.src = SILENT; a.play().catch(() => {}); }          // unlocks audio on mobile Safari so the voice can start by itself
     const guest = !me;
     let sameDemo = false;
-    try { sameDemo = localStorage.getItem('vm_demo_key') === `${key}|${ctxUse}`; } catch {}
+    try { sameDemo = localStorage.getItem('vm_demo_key') === `${kk}|${ctxUse}`; } catch {}
     const free2 = !!(opts.voice || fromCtx);                       // another voice or a corrected context for the sentence just heard is not a new sentence: the server decides
     if (guest && demoUsed && !free2 && !sameDemo) { setGate(true); return; }   // the first free sentence is used: sign up for the next one
     setBusy(true);
@@ -417,26 +517,35 @@ export default function HowToSay() {
     let streaming = false;
     try {
       const mode = guest ? 'demo' : subscribed ? 'generate' : 'free';
-      const body = { sentence: key, context: ctxUse, voice: vUse, ...(fromCtx ? { fromCtx } : {}), ...(guest || mode === 'free' ? { anon: anonId() } : {}) };
+      const body = { sentence: kk, context: ctxUse, voice: vUse, ...(opts.noSuggest ? { noSuggest: true } : {}), ...(keepText.current && keepText.current === kk ? { keep: true } : {}), ...(fromCtx ? { fromCtx } : {}), ...(guest || mode === 'free' ? { anon: anonId() } : {}) };
       const d = await api(mode, { auth: !guest, body: { ...body, stream: true } });
-      if (guest) { try { localStorage.setItem('vm_demo', '1'); if (!demoUsed) localStorage.setItem('vm_demo_key', `${key}|${ctxUse}`); } catch {} setDemoUsed(true); }
-      else if (subscribed) setMe(m => (m ? { ...m, usedToday: d.usedToday, topupLeft: d.topupLeft ?? m.topupLeft } : m));
+      if (d.validate) {                                              // the text looks unfinished: nothing was generated or charged; the user chooses
+        clearInterval(stepTimer.current); setFound(null); setBusy(false);
+        setSuggest({ text: d.validate.suggestion, original: d.validate.original });
+        return;
+      }
+      let ckUse = cKey;
+      if (d.corrected && d.corrected.to) {                           // obvious typos were corrected: the box shows the corrected text, with a small Undo
+        ckUse = `${norm(d.corrected.to)}|${vUse}|${ctxUse}`; curCk.current = ckUse;
+        setText(d.corrected.to); setCorr({ from: d.corrected.from, to: d.corrected.to });
+      }
+      if (guest) { try { localStorage.setItem('vm_demo', '1'); if (!demoUsed) localStorage.setItem('vm_demo_key', `${kk}|${ctxUse}`); } catch {} setDemoUsed(true); }
+      else if (subscribed) { setMe(m => (m ? { ...m, usedToday: d.usedToday, topupLeft: d.topupLeft ?? m.topupLeft, remainingChars: d.remainingChars ?? m.remainingChars, remainingSeconds: d.remainingSeconds ?? m.remainingSeconds } : m)); if (recsOpen) loadRecs(); }
       else setMe(m => (m ? { ...m, freeLeft: d.left } : m));
       srv.current = d.timing || null;
       lastCtx.current = ctxUse;
-      setHeard({ key: d.contextKey, label: d.context, tone: d.emotion });      // shown while the voice is being prepared
+      setHeard({ kk: d.contextKey, label: d.context, tone: d.emotion });      // shown while the voice is being prepared
       // the thinking messages keep going until the voice starts; the list of findings is not shown any more
-      if (d.stream) { streaming = true; startStream(d.stream, cKey, mode, body); }
-      else { const url = toUrl(d.audio); cache.current.set(cKey, url); bump(n => n + 1); play(url); }
+      if (d.stream) { streaming = true; startStream(d.stream, ckUse, mode, body); }
+      else { const url = toUrl(d.audio); cache.current.set(ckUse, url); bump(n => n + 1); play(url); }
     } catch (e) {
       clearInterval(stepTimer.current); setFound(null);
       const wait = e.code === 'rate_limited' ? (e.retryAfter || 5) : e.code === 'unavailable' ? 4 : 0;       // a short wait: try again by ourselves, once
       if (wait && wait <= 45 && !opts.retried) { await waitFor(wait); return sayItRun({ ...opts, retried: true }); }
       if (e.code === 'login_required') { try { localStorage.setItem('vm_demo', '1'); } catch {} setDemoUsed(true); setGate(true); }
       else if (e.code === 'free_used') setMe(m => (m ? { ...m, freeLeft: 0 } : m));
-      else if (e.code === 'daily_limit') { await loadMe(); openPacks('out'); }
+      else if (e.code === 'daily_limit') { await loadMe(); setShort(true); }
       else if (e.code === 'rate_limited') setErr(e.retryAfter ? `Please wait about ${e.retryAfter > 90 ? `${Math.ceil(e.retryAfter / 60)} minutes` : `${e.retryAfter} seconds`} and try again.` : MSG.rate_limited);
-      else if (e.code === 'too_long') setErr(`Please generate up to ${(me?.maxChars || 1000).toLocaleString()} characters at a time.`);
       else if (e.code === 'no_subscription') { await loadMe(); setErr(MSG.no_subscription); }
       else if (e.status === 401) { setMe(null); setErr('Please sign in again, then press Say It.'); }
       else setErr(MSG[e.code] || 'Something went wrong. Please try again.');
@@ -450,6 +559,13 @@ export default function HowToSay() {
     if (key) sayIt({ voice: k });                                    // the same sentence, no retyping; the plan is the same, only the voice changes
   }
   function correct(k) { setForced(k); sayIt({ ctx: k }); }
+  function useSuggestion() { const t = suggest?.text; if (!t) return; setSuggest(null); setText(t); sayIt({ text: t, noSuggest: true }); }
+  function keepOriginal() { setSuggest(null); sayIt({ noSuggest: true }); }
+  function undoCorrection() {
+    if (!corr) return;
+    keepText.current = norm(corr.from);
+    stopAudio(); setText(corr.from); setCorr(null); setErr(''); setForced('auto'); setHeard(null); setFound(null); setShowVoices(false);
+  }
 
   async function subscribe() {
     if (!me) { login(`${PAGE_PATH}?plan=${plan}`, 'signup'); return; }
@@ -494,12 +610,11 @@ export default function HowToSay() {
   }
   function signOut() {
     try { localStorage.removeItem('token'); } catch {}
-    setMe(null); setAcct(false); setConfirmCancel(false); setPackOpen(false);
+    setMe(null); setAcct(false); setConfirmCancel(false); setPackOpen(false); setRecsOpen(false); setRecs(null); stopRecAudio(); recUrls.current.forEach(u => URL.revokeObjectURL(u)); recUrls.current.clear();
   }
   function toPricing() { setAcct(false); if (!exhausted) setTimeout(() => pricingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }   // the customer pressed View plans: only then does the page move
 
   exhaustedRef.current = exhausted;
-  const cpm = me?.charsPerMinute || CPM;
   const packs = (me?.packs && me.packs.length ? me.packs : DEFAULT_PACKS);
   const pack = packs[Math.min(packSel, packs.length - 1)];
 
@@ -536,15 +651,18 @@ export default function HowToSay() {
       </Head>
       {YM_ID ? <Script id="yandex-metrika" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: YM_CODE }} /> : null}
       {YM_ID ? <noscript><div><img src={`https://mc.yandex.ru/watch/${YM_ID}`} style={{ position: 'absolute', left: '-9999px' }} alt="" /></div></noscript> : null}
+      <audio ref={recAudio} onEnded={() => setRecPlay(0)} onPause={() => setRecPlay(0)} />
       <audio ref={audio} onPlaying={onPlaying} onPause={() => setPlaying(false)} onEnded={onEnded} onError={onError} />
 
       <div className={s.topbar}>
         <nav className={s.nav} aria-label="More">
-          <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
+          <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setRecsOpen(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
           {!me && !pending && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
             <span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH, 'signup')}>Sign Up</button></>}
           {me && <><span className={s.navSep} aria-hidden="true" />
-            <button type="button" className={s.navLink} aria-expanded={acct} aria-controls="vm-account" onClick={() => setAcct(o => !o)}>My Account</button></>}
+            <button type="button" data-keep className={s.navLink} aria-expanded={recsOpen} aria-controls="vm-recs" onClick={() => { setAcct(false); setMissionOpen(false); setRecMenu(0); stopRecAudio(); setRecsOpen(o => !o); }}>My Recordings</button>
+            <span className={s.navSep} aria-hidden="true" />
+            <button type="button" data-keep className={s.navLink} aria-expanded={acct} aria-controls="vm-account" onClick={() => { setRecsOpen(false); stopRecAudio(); setAcct(o => !o); }}>My Account</button></>}
         </nav>
       </div>
         {missionOpen && (
@@ -567,7 +685,7 @@ export default function HowToSay() {
         </section>
         )}
     {me && acct && (
-      <div id="vm-account" className={s.acct} role="region" aria-label="My Account">
+      <div id="vm-account" data-keep className={s.acct} role="region" aria-label="My Account">
         <p className={s.acctMail}>{me.email || 'Signed in'}</p>
         {subscribed ? (
           <>
@@ -575,7 +693,7 @@ export default function HowToSay() {
               {PLANS[me.plan]?.name || 'Plan'} · {PLANS[me.plan]?.price}/{PLANS[me.plan]?.per}
               {me.renewsAt && (me.cancelAtPeriodEnd ? ` · access until ${dateFmt(me.renewsAt)}` : ` · renews on ${dateFmt(me.renewsAt)}`)}
             </p>
-            <p className={s.plain}><b>{minsText(avail, cpm)}</b> remaining</p>
+            <p className={s.plain}><b>{remLine(availSecs)}</b></p>
             <button type="button" className={s.acctMain} onClick={() => openPacks('more')}>Get more minutes</button>
             {me.cancelAtPeriodEnd ? (
               <>
@@ -605,6 +723,64 @@ export default function HowToSay() {
       </div>
     )}
 
+    {me && recsOpen && (
+      <div id="vm-recs" data-keep className={s.mrPanel} role="region" aria-label="My Recordings">
+        <div className={s.mrHead}><b>My Recordings</b><button type="button" className={s.mrX} aria-label="Close" onClick={() => { setRecsOpen(false); stopRecAudio(); }}>×</button></div>
+        <div className={s.mrTools}>
+          <input className={s.mrIn} type="search" placeholder="Search your recordings" aria-label="Search recordings" value={recQ} onChange={e => setRecQ(e.target.value)} />
+          <select className={s.mrIn} aria-label="Filter by context" value={recCtx} onChange={e => setRecCtx(e.target.value)}>
+            <option value="">All contexts</option>
+            {CTX_OPTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+          <input className={s.mrIn} type="date" aria-label="Filter by date" value={recFrom} onChange={e => setRecFrom(e.target.value)} />
+          <button type="button" className={`${s.mrChip} ${recFav ? s.mrChipOn : ''}`} aria-pressed={recFav} onClick={() => setRecFav(f => !f)}>{recFav ? '♥' : '♡'} Favourites</button>
+        </div>
+        {recMsg && <p className={s.err} role="alert">{recMsg}</p>}
+        {!recs ? <p className={s.mrEmpty}>Loading…</p> : recs.items.length === 0 ? (
+          <p className={s.mrEmpty}>{recQ || recCtx || recFav || recFrom ? 'No recordings match.' : recs.save ? 'Your recordings will appear here.' : 'Saving is switched off. Turn it on below to keep your recordings.'}</p>
+        ) : (() => {
+          const groups = []; recs.items.forEach(it => { const l = dayLabel(it.at); const g = groups[groups.length - 1]; if (g && g.l === l) g.items.push(it); else groups.push({ l, items: [it] }); });
+          return groups.map(g => (
+            <section key={g.l} className={s.mrGroup}>
+              <h3 className={s.mrDay}>{g.l}</h3>
+              {g.items.map(it => (
+                <div key={it.id} className={s.mrRow}>
+                  <div className={s.mrMain}>
+                    {recRen && recRen.id === it.id ? (
+                      <form onSubmit={e => { e.preventDefault(); renameRec(); }}><input className={s.mrIn} autoFocus maxLength={120} aria-label="Recording name" value={recRen.title} onChange={e => setRecRen({ id: it.id, title: e.target.value })} onBlur={renameRec} /></form>
+                    ) : <p className={s.mrTitle}>{it.title ? it.title : `“${clip(it.text)}”`}</p>}
+                    <p className={s.mrMeta}>{it.ctx}{it.ctx ? ' · ' : ''}{it.seconds} sec</p>
+                  </div>
+                  <div className={s.mrBtns}>
+                    <button type="button" className={`${s.mrBtn} ${recPlay === it.id ? s.mrOn : ''}`} disabled={recBusy === it.id} aria-label={recPlay === it.id ? 'Stop' : 'Play'} title={recPlay === it.id ? 'Stop' : 'Play'} onClick={() => playRec(it.id)}>{recPlay === it.id ? '■' : '▶'}</button>
+                    <button type="button" className={s.mrBtn} aria-label="Download" title="Download" onClick={() => dlRec(it)}>↓</button>
+                    <button type="button" className={`${s.mrBtn} ${it.favorite ? s.mrOn : ''}`} aria-pressed={it.favorite} aria-label={it.favorite ? 'Remove from favourites' : 'Save to favourites'} title="Save" onClick={() => favRec(it)}>{it.favorite ? '♥' : '♡'}</button>
+                    <span className={s.mrMore}>
+                      <button type="button" className={s.mrBtn} aria-haspopup="menu" aria-expanded={recMenu === it.id} aria-label="More" title="More" onClick={() => setRecMenu(m => (m === it.id ? 0 : it.id))}>⋯</button>
+                      {recMenu === it.id && (
+                        <span className={s.mrMenu} role="menu">
+                          <button type="button" role="menuitem" onClick={() => practice(it)}>Practise this text</button>
+                          <button type="button" role="menuitem" onClick={() => { setRecMenu(0); setRecRen({ id: it.id, title: it.title || '' }); }}>Rename</button>
+                          <button type="button" role="menuitem" onClick={() => delRec(it)}>Delete</button>
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </section>
+          ));
+        })()}
+        <div className={s.mrFoot}>
+          <label className={s.mrSwitch}><input type="checkbox" checked={recs ? recs.save : true} onChange={toggleSave} /> Save my recordings automatically</label>
+          {recClear ? (
+            <p className={s.mrConfirm}>Clear your history? <button type="button" className={s.link2} onClick={() => clearRecs(true)}>Keep favourites</button> · <button type="button" className={s.link2} onClick={() => clearRecs(false)}>Delete everything</button> · <button type="button" className={s.link2} onClick={() => setRecClear(false)}>Cancel</button></p>
+          ) : <button type="button" className={s.link2} onClick={() => setRecClear(true)}>Clear history</button>}
+          <p className={s.mrNote}>Only you can hear your recordings. Replaying them never uses voice time.</p>
+        </div>
+      </div>
+    )}
+
       <header className={s.header}>
         <a href="/" aria-label="SAYIT AI"><Logo /></a>
       </header>
@@ -617,7 +793,7 @@ export default function HowToSay() {
           <div className={s.field}>
             <label className={s.sr} htmlFor="vm-text">Your sentence</label>
             <textarea id="vm-text" ref={taRef} className={s.input} rows={2} value={text} readOnly={busy || rec !== 'idle'} placeholder="Type or paste anything — from a sentence to an entire speech."
-              onChange={e => { stopAudio(); setText(e.target.value); setErr(''); setGate(false); setForced('auto'); setHeard(null); setPick(false); setFound(null); setShowVoices(false); setPackOpen(false); }} />
+              onChange={e => { stopAudio(); setText(e.target.value); setErr(''); setShort(false); setSuggest(null); setCorr(null); setGate(false); setForced('auto'); setHeard(null); setPick(false); setFound(null); setShowVoices(false); setPackOpen(false); }} />
             {micOk && (
               <>
                 {rec !== 'idle' && (
@@ -635,6 +811,15 @@ export default function HowToSay() {
               </>
             )}
           </div>
+          {suggest && (
+            <div className={s.suggest} role="status">
+              <span>Did you mean <b>“{suggest.text}”</b>?</span>
+              <span className={s.sugBtns}><button type="button" className={s.link2} onClick={useSuggestion}>Use suggestion</button><span aria-hidden="true"> · </span><button type="button" className={s.link2} onClick={keepOriginal}>Keep original</button></span>
+            </div>
+          )}
+          {corr && !suggest && (
+            <p className={s.corr} role="status">Spelling corrected{changedWords(corr.from, corr.to).length ? `: ${changedWords(corr.from, corr.to).map(([a, b]) => `${a} → ${b}`).join(', ')}` : ''}. <button type="button" className={s.link2} onClick={undoCorrection}>Undo</button></p>
+          )}
           {!subscribed && key.length > FREE_CHARS && (
             <p className={s.longNote}>Preparing a longer speech? Preview the first {FREE_CHARS} characters for free, or unlock your entire speech.<br />
               <button type="button" className={s.link2} onClick={() => sayIt()} disabled={busy}>Free Preview</button>
@@ -692,6 +877,12 @@ export default function HowToSay() {
               )}
             </div>
           )}
+          {short && (
+            <div className={s.short} role="alert">
+              <b>{MSG.daily_limit}</b>
+              <button type="button" className={s.gateMain} onClick={() => openPacks('out')}>Get more minutes</button>
+            </div>
+          )}
           {err && <p className={s.err} role="alert">{err}</p>}
           {note && <p className={s.ok} role="status">{note}</p>}
         </section>
@@ -714,7 +905,7 @@ export default function HowToSay() {
               : freeLeft > 0 ? `You have ${freeLeft} free sentence${freeLeft === 1 ? '' : 's'} remaining.` : ''}
           </p>
         )}
-        {subscribed && <p className={s.free}><b>{minsText(avail, cpm)}</b> remaining · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
+        {subscribed && <p className={s.free}><b>{remLine(availSecs)}</b> · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
         {exhausted && offer}
         {banner && !exhausted && !pending && (
           <aside className={s.banner} aria-label="Voice Control Academy">

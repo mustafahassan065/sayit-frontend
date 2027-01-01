@@ -231,3 +231,41 @@
 .offerIn .pwIn { width: min(560px, 90%); }
 .verify { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px auto 0; padding: 14px 18px; max-width: 560px; border: 1px solid var(--gold); border-radius: 16px; background: var(--cream); color: var(--green2); font-size: 18px; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── round 3: spelling / unfinished sentence, not enough time, My Recordings ── */
+.suggest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 12px 0 0; padding: 12px 16px; text-align: left; border: 1px solid var(--gold); border-radius: 14px; background: var(--cream); font-size: clamp(16px, 2.8vw, 18px); animation: rise .25s ease both; }
+.suggest b { color: var(--green2); font-weight: 600; overflow-wrap: anywhere; }
+.sugBtns { white-space: nowrap; }
+.corr { margin: 8px 0 0; text-align: left; font-size: 15px; color: var(--mut); }
+.corr .link2 { font-size: 15px; padding: 2px; }
+.short { justify-items: start; }
+.short .gateMain { justify-self: start; }
+.mrPanel { width: min(720px, 94vw); margin: 10px auto 0; padding: 16px 18px 14px; text-align: left; border: 1px solid var(--gold); border-radius: 16px; background: #fff; box-shadow: 0 14px 34px rgba(18, 53, 36, .12); animation: rise .25s ease both; max-height: 78vh; overflow-y: auto; font-size: 16px; }
+.mrHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--green2); font-size: 20px; }
+.mrX { border: 0; background: none; cursor: pointer; font-size: 26px; line-height: 1; color: var(--green2); padding: 0 4px; }
+.mrTools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.mrIn { flex: 1 1 150px; min-height: 40px; min-width: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: 400 16px 'Source Serif 4', Georgia, serif; }
+.mrChip { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--green2); cursor: pointer; font: 600 15px 'Source Serif 4', Georgia, serif; }
+.mrChipOn { background: var(--green2); border-color: var(--green2); color: #fff; }
+.mrDay { margin: 14px 0 4px; font: 700 13px Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.mrRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #efe6cf; }
+.mrMain { min-width: 0; flex: 1; }
+.mrTitle { margin: 0; color: var(--green2); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.mrMeta { margin: 2px 0 0; font-size: 14px; color: var(--mut); }
+.mrBtns { display: flex; align-items: center; gap: 6px; flex: none; }
+.mrBtn { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--green2); cursor: pointer; font-size: 17px; line-height: 1; display: grid; place-items: center; }
+.mrBtn:hover { border-color: var(--gold); }
+.mrBtn:disabled { opacity: .5; }
+.mrOn { background: var(--green2); border-color: var(--green2); color: #fff; }
+.mrMore { position: relative; display: inline-block; }
+.mrMenu { position: absolute; right: 0; top: 44px; z-index: 5; display: grid; min-width: 176px; padding: 6px; border: 1px solid var(--gold); border-radius: 12px; background: #fff; box-shadow: 0 10px 26px rgba(18, 53, 36, .16); }
+.mrMenu button { padding: 9px 12px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--green2); font: 400 16px 'Source Serif 4', Georgia, serif; border-radius: 8px; }
+.mrMenu button:hover { background: var(--cream); }
+.mrEmpty { margin: 18px 0; text-align: center; color: var(--mut); }
+.mrFoot { margin-top: 14px; padding-top: 10px; border-top: 1px solid #efe6cf; display: grid; gap: 4px; justify-items: start; }
+.mrSwitch { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--ink); }
+.mrSwitch input { width: 18px; height: 18px; accent-color: var(--green); }
+.mrConfirm { margin: 4px 0; }
+.mrNote { margin: 4px 0 0; font-size: 14px; color: var(--mut); }
+@media (max-width: 520px) { .mrRow { align-items: flex-start; flex-direction: column; } .mrBtns { width: 100%; } .mrMenu { right: auto; left: 0; } }
+@media (min-width: 1200px) { .mrPanel { margin-top: 66px; } }
