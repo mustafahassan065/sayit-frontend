@@ -93,6 +93,7 @@ const toUrl = b64 => {
   return URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' }));
 };
 const clock = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+const h32 = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };   // short fingerprint: the page remembers WHICH sentences were heard, never the text
 const norm = t => t.trim().replace(/\s+/g, ' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function minsText(chars, cpm = CPM) {      // the balance in minutes, which people understand better than characters
@@ -152,6 +153,10 @@ export default function HowToSay() {
   const [rec, setRec] = useState('idle');         // voice dictation: idle | rec | work
   const [recSec, setRecSec] = useState(0);         // running recording timer (seconds)
   const [micOk, setMicOk] = useState(false);
+  const [verifying, setVerifying] = useState(false);   // back from Stripe: confirming the payment (no sign-up or payment offer is shown meanwhile)
+  const [booting, setBooting] = useState(false);       // a saved sign-in is being checked (a signed-in customer never sees the guest screen)
+  const heardRef = useRef(new Set());                   // fingerprints of the sentences already heard on this browser (so Play Again is shown for them)
+  const curCk = useRef(''); const lastCk = useRef('');
   useEffect(() => {                                      // running timer while recording
     if (rec !== 'rec') return undefined;
     setRecSec(0);
@@ -172,7 +177,6 @@ export default function HowToSay() {
   const taRef = useRef(null);
   const pricingRef = useRef(null);
   const missionRef = useRef(null);
-  useEffect(() => { if (missionOpen) missionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [missionOpen]);
   const restored = useRef(false);
   const lock = useRef(false);        // one request at a time: a double click can never start two generations
   useEffect(() => {                  // the box grows with the text, so a whole speech can be pasted and read
@@ -185,6 +189,7 @@ export default function HowToSay() {
   const fbTimer = useRef(null);
   const prepKey = useRef('');
   const lastCtx = useRef('auto');    // context used by the last request (for a free correction)
+  const exhaustedRef = useRef(false);
 
   const subscribed = !!me?.subscribed;
   const freeLeft = me ? (me.freeLeft ?? FREE_TOTAL) : FREE_TOTAL;
@@ -197,8 +202,9 @@ export default function HowToSay() {
   }, []);
 
   useEffect(() => {
+    let pend = null;
     try {                                      // the visitor left this page (sign in / payment) and came back: bring their sentence and voice back
-      const pend = JSON.parse(sessionStorage.getItem('vm_pending') || localStorage.getItem('vm_resume') || 'null');
+      pend = JSON.parse(sessionStorage.getItem('vm_pending') || localStorage.getItem('vm_resume') || 'null');
       sessionStorage.removeItem('vm_pending'); localStorage.removeItem('vm_resume');
       if (pend) {
         restored.current = true;
@@ -207,27 +213,39 @@ export default function HowToSay() {
       }
     } catch {}
     try { setDemoUsed(localStorage.getItem('vm_demo') === '1'); const sv = localStorage.getItem('vm_voice'); if (sv === 'female' || sv === 'male') setVc(sv); } catch {}
+    try { heardRef.current = new Set(JSON.parse(localStorage.getItem('vm_heard') || '[]')); bump(n => n + 1); } catch {}
     const q = new URLSearchParams(window.location.search);
     if (q.get('plan') === 'weekly' || q.get('plan') === 'monthly') setPlan(q.get('plan'));
     const sid = q.get('session_id');
     const isTopup = q.get('topup') === '1';
     const wantAcct = q.get('account') === '1';
+    if (sid) setVerifying(true); else if (tok()) setBooting(true);
     (async () => {
       let m = await loadMe();
+      setBooting(false);
       if (wantAcct) { if (m) setAcct(true); else login(`${PAGE_PATH}?account=1`); }
       if (m && !restored.current && (m.voicePref === 'female' || m.voicePref === 'male')) { setVc(m.voicePref); try { localStorage.setItem('vm_voice', m.voicePref); } catch {} }   // remembered voice
-      if (sid && tok()) {                       // customer just came back from Stripe
-        setWorking(true);
-        try {
-          if (isTopup) { m = await api('topup/claim', { auth: true, body: { sessionId: sid } }); setMe(m); setNote('Thank you. Your extra minutes were added.'); }
-          else { m = await api('claim', { auth: true, body: { sessionId: sid } }); setMe(m); setNote('Thank you. Your subscription is active.'); }
-        } catch {
-          if (!isTopup) { try { m = await api('sync', { auth: true }); setMe(m); setNote('Thank you. Your subscription is active.'); } catch (e) { setErr(MSG[e.code] || 'We could not confirm your payment yet. Open My Account and use “I already subscribed” in a minute.'); } }
-          else setErr('We could not confirm your payment yet. Please refresh this page in a minute.');
-        }
-        setWorking(false);
-        try { window.history.replaceState({}, '', PAGE_PATH); } catch {}
+      if (!sid) return;
+      if (!tok()) {                              // returned in a browser that is not signed in: sign in, then the payment is confirmed automatically
+        try { sessionStorage.setItem('vm_pending', JSON.stringify(pend || {})); } catch {}
+        window.location.href = `/login?mode=login&next=${encodeURIComponent(`${PAGE_PATH}?${isTopup ? 'topup=1&' : ''}session_id=${sid}`)}`;
+        return;
       }
+      setWorking(true);
+      let done = false; let last = null;
+      for (let i = 0; i < 6 && !done; i++) {     // Stripe may need a few seconds: ask again instead of failing
+        try { m = isTopup ? await api('topup/claim', { auth: true, body: { sessionId: sid } }) : await api('claim', { auth: true, body: { sessionId: sid } }); setMe(m); done = true; }
+        catch (e) { last = e; if (e.status === 401 || e.status === 403) break; await sleep(2000); }
+      }
+      if (!done && !isTopup) { try { m = await api('sync', { auth: true }); setMe(m); done = true; } catch (e) { last = e; } }
+      if (done) {
+        if (isTopup) setNote('Thank you. Your extra minutes were added.');
+        else if (m && m.duplicateCancelled) setNote('You already had an active subscription, so the extra payment was cancelled automatically. If you were charged twice, please contact support.');
+        else setNote(`You're all set! Your subscription is active.${pend && pend.text ? '\nYour sentence is ready.' : ''}`);
+        setBanner(true); try { sessionStorage.setItem('sayit_banner', '1'); } catch {}
+      } else setErr(last && MSG[last.code] ? MSG[last.code] : (isTopup ? 'We could not confirm your payment yet. Please refresh this page in a minute.' : 'We could not confirm your payment yet. Open My Account and use “I already subscribed” in a minute.'));
+      setVerifying(false); setWorking(false);
+      try { window.history.replaceState({}, '', PAGE_PATH); } catch {}
     })();
     return () => { clearTimeout(fbTimer.current); clearInterval(stepTimer.current); clearInterval(foundTimer.current); cache.current.forEach(u => URL.revokeObjectURL(u)); };
   }, [loadMe]);
@@ -235,6 +253,18 @@ export default function HowToSay() {
   const key = norm(text);
   const ck = `${key}|${vc}|${forced}`;        // a different voice or context = different audio
   const hasAudio = !!key && cache.current.has(ck);
+  const pending = booting || verifying;
+  const exhausted = !!me && !subscribed && freeLeft <= 0 && !pending;          // free sentences used: the subscription offer replaces the Academy banner
+  const playAgain = !!key && (ended || hasAudio || heardRef.current.has(h32(ck)));   // this exact sentence was already generated: Play Again (free, unlimited)
+  function markHeard(k) {
+    if (!k) return;
+    const id = h32(k); const set = heardRef.current;
+    if (set.has(id)) return;
+    set.add(id);
+    const arr = [...set].slice(-30); heardRef.current = new Set(arr);
+    try { localStorage.setItem('vm_heard', JSON.stringify(arr)); } catch {}
+    bump(n => n + 1);
+  }
 
   // While the visitor is still typing: quietly analyse the sentence once they pause, so "Say It" has less to wait for. Costs nothing for the user.
   useEffect(() => {
@@ -250,7 +280,8 @@ export default function HowToSay() {
     const src = String(e.currentTarget.currentSrc || e.currentTarget.src || '');
     if (src.startsWith('data:')) return;               // the silent unlock clip is not the voice: keep "Preparing your voice…" showing
     setPlaying(true); setPaused(false); setEnded(false); setBusy(false);
-    setBanner(true); try { sessionStorage.setItem('sayit_banner', '1'); } catch {}
+    if (!exhaustedRef.current) { setBanner(true); try { sessionStorage.setItem('sayit_banner', '1'); } catch {} }
+    markHeard(curCk.current);
     if (stm.current) { stm.current.started = true; clearTimeout(fbTimer.current); }
     if (!t0.current) return;
     const ms = Math.round(performance.now() - t0.current);
@@ -270,12 +301,14 @@ export default function HowToSay() {
 
   function play(url) {
     const a = audio.current; if (!a) return;
+    lastCk.current = curCk.current;
     a.src = url; a.currentTime = 0;
     a.play().then(() => setErr('')).catch(() => setErr('Tap Replay to play.'));
   }
   function startStream(path, ckey, mode, body) {         // playback begins while the recording is still being made
     const a = audio.current; if (!a) return;
     const url = `${API}${path}`;
+    lastCk.current = ckey;
     stm.current = { ckey, url, mode, body, started: false, fell: false, saved: false };
     a.src = url;
     a.play().catch(() => {});
@@ -367,15 +400,16 @@ export default function HowToSay() {
     t0.current = performance.now(); srv.current = null;
     if (!key) { setErr(MSG.empty); return; }
     const cKey = `${key}|${vUse}|${ctxUse}`;
+    curCk.current = cKey;
     const a = audio.current;
+    if (cache.current.has(cKey)) { play(cache.current.get(cKey)); return; }   // Play Again: instant, free, never touches the server
+    if (a && lastCk.current === cKey && ended && a.src && !a.src.startsWith('data:')) { a.currentTime = 0; a.play().catch(() => setErr('Tap Play Again to play.')); return; }   // finished a moment ago: same recording
     if (a) { a.src = SILENT; a.play().catch(() => {}); }          // unlocks audio on mobile Safari so the voice can start by itself
-    if (cache.current.has(cKey)) { play(cache.current.get(cKey)); return; }   // Replay: no cost
     const guest = !me;
     let sameDemo = false;
     try { sameDemo = localStorage.getItem('vm_demo_key') === `${key}|${ctxUse}`; } catch {}
     const free2 = !!(opts.voice || fromCtx);                       // another voice or a corrected context for the sentence just heard is not a new sentence: the server decides
     if (guest && demoUsed && !free2 && !sameDemo) { setGate(true); return; }   // the first free sentence is used: sign up for the next one
-    if (!guest && !subscribed && freeLeft <= 0 && !free2) { pricingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     setBusy(true);
     setFound(null); setStep(0);                                    // "visible intelligence": real steps first, then the real findings
     clearInterval(stepTimer.current); clearInterval(foundTimer.current);
@@ -417,22 +451,38 @@ export default function HowToSay() {
   }
   function correct(k) { setForced(k); sayIt({ ctx: k }); }
 
-  function subscribe() {
+  async function subscribe() {
     if (!me) { login(`${PAGE_PATH}?plan=${plan}`, 'signup'); return; }
-    saveResume();
-    window.location.href = `${LINKS[plan]}?client_reference_id=${encodeURIComponent(me.userId)}&prefilled_email=${encodeURIComponent(me.email || '')}`;
+    if (subscribed || working) return;
+    saveResume(); setWorking(true); setErr(''); setNote('');
+    try {
+      let m = null;                                       // already paid (another device, a lost session)? Then restore access instead of asking for a second payment
+      try { m = await api('sync', { auth: true }); } catch (e) { if (e.code !== 'no_subscription' && e.code !== 'stripe_unavailable') throw e; }
+      if (m && m.subscribed) { setMe(m); setNote("You're all set! Your subscription is active."); setWorking(false); return; }
+      if (me.checkout) { const d = await api('checkout', { auth: true, body: { kind: 'plan', plan } }); if (d.url) { window.location.href = d.url; return; } }
+      window.location.href = `${LINKS[plan]}?client_reference_id=${encodeURIComponent(me.userId)}&prefilled_email=${encodeURIComponent(me.email || '')}`;
+    } catch (e) {
+      if (e.code === 'already_subscribed') { await loadMe(); setNote("You're all set! Your subscription is active."); }
+      else if (e.status === 401) { setMe(null); setErr('Please sign in again.'); }
+      else setErr(MSG[e.code] || 'Something went wrong. Please try again.');
+      setWorking(false);
+    }
   }
   function openPacks(why = 'more') { setPackWhy(why); setPackOpen(true); setAcct(false); }
-  function buyPack(minutes) {                            // the text stays safe: it is saved before the customer leaves for payment
+  async function buyPack(minutes) {                      // the text stays safe: it is saved before the customer leaves for payment
     const link = PACK_LINKS[minutes];
-    if (!me || !link || link.startsWith('PASTE_')) { setPackOpen(false); setErr('Extra minutes are not available yet. Please try again later.'); return; }
+    if (!me || (!link && !me.checkout)) { setPackOpen(false); setErr('Extra minutes are not available yet. Please try again later.'); return; }
     saveResume();
+    if (me.checkout) {
+      try { const d = await api('checkout', { auth: true, body: { kind: 'pack', minutes } }); if (d.url) { window.location.href = d.url; return; } } catch {}
+    }
+    if (!link || link.startsWith('PASTE_')) { setPackOpen(false); setErr('Extra minutes are not available yet. Please try again later.'); return; }
     window.location.href = `${link}?client_reference_id=${encodeURIComponent(me.userId)}&prefilled_email=${encodeURIComponent(me.email || '')}`;
   }
   async function already() {
     if (!tok() || !me) { login(`${PAGE_PATH}?plan=${plan}`); return; }
     setWorking(true); setErr('');
-    try { const m = await api('sync', { auth: true }); setMe(m); setNote('Your subscription is active.'); setAcct(false); }
+    try { const m = await api('sync', { auth: true }); setMe(m); setNote("You're all set! Your subscription is active."); setAcct(false); }
     catch (e) { setErr(MSG[e.code] || 'Something went wrong. Please try again.'); setAcct(false); }
     setWorking(false);
   }
@@ -446,11 +496,35 @@ export default function HowToSay() {
     try { localStorage.removeItem('token'); } catch {}
     setMe(null); setAcct(false); setConfirmCancel(false); setPackOpen(false);
   }
-  function toPricing() { setAcct(false); setTimeout(() => pricingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }
+  function toPricing() { setAcct(false); if (!exhausted) setTimeout(() => pricingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); }   // the customer pressed View plans: only then does the page move
 
+  exhaustedRef.current = exhausted;
   const cpm = me?.charsPerMinute || CPM;
   const packs = (me?.packs && me.packs.length ? me.packs : DEFAULT_PACKS);
   const pack = packs[Math.min(packSel, packs.length - 1)];
+
+  const offer = (
+    <section id="pricing" className={`${s.paywall} ${exhausted ? s.offerIn : ''}`} ref={pricingRef} aria-label="Pricing">
+      <div className={s.pwIn}>
+        <h2 className={s.h2}>{exhausted ? 'You’ve used your free sentences.' : 'Pricing'}</h2>
+        <p className={s.pwSub}>{exhausted ? 'You can replay your last sentence as often as you like. Choose a plan to hear new sentences.' : 'Choose a plan. Cancel anytime.'}</p>
+        <div className={s.plans} role="radiogroup" aria-label="Plan">
+          {Object.entries(PLANS).map(([k, p]) => (
+            <button key={k} type="button" role="radio" aria-checked={plan === k} className={`${s.plan} ${plan === k ? s.planOn : ''}`} onClick={() => setPlan(k)}>
+              <span className={s.planTop}><i className={s.radio} /> <span>{p.name}</span>{p.badge && <em className={s.badge}>{p.badge}</em>}</span>
+              <span className={s.price}>{p.price}<small> / {p.per}</small></span>
+            </button>
+          ))}
+        </div>
+        <p className={s.feat}>{USAGE}</p>
+        <button type="button" className={s.subscribe} onClick={subscribe} disabled={working}>
+          Subscribe for {PLANS[plan].price}/{PLANS[plan].per}
+        </button>
+        <p className={s.fine}>USD · {PLANS[plan].note} · Cancel anytime · Secure payment by Stripe</p>
+        {me && <button type="button" className={s.link} onClick={already} disabled={working}>I already subscribed. Check my payment</button>}
+      </div>
+    </section>
+  );
 
   return (
     <div className={s.page}>
@@ -467,7 +541,7 @@ export default function HowToSay() {
       <div className={s.topbar}>
         <nav className={s.nav} aria-label="More">
           <a href="#mission" className={s.navLink} aria-expanded={missionOpen} aria-controls="mission" onClick={e => { e.preventDefault(); setAcct(false); setMissionOpen(o => !o); }}>Meet Our Mission</a>
-          {!me && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
+          {!me && !pending && <><span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH)}>Log In</button>
             <span className={s.navSep} aria-hidden="true" /><button type="button" className={s.navLink} onClick={() => login(PAGE_PATH, 'signup')}>Sign Up</button></>}
           {me && <><span className={s.navSep} aria-hidden="true" />
             <button type="button" className={s.navLink} aria-expanded={acct} aria-controls="vm-account" onClick={() => setAcct(o => !o)}>My Account</button></>}
@@ -575,7 +649,7 @@ export default function HowToSay() {
             {busy ? <><i className={s.spin} aria-hidden="true" /> Preparing…</>
               : playing ? <><IPause /> Pause</>
               : paused ? <><IPlay /> Resume</>
-              : ended ? <><IReplay /> Play Again</>
+              : playAgain ? <><IReplay /> Play Again</>
               : <><IPlay /> Say It</>}
           </button>
           {(busy || found) && (
@@ -623,7 +697,8 @@ export default function HowToSay() {
         </section>
 
 
-        {gate && (
+        {verifying && <div className={s.verify} role="status"><i className={s.recSpin} aria-hidden="true" /> {new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('topup') === '1' ? 'We\'re confirming your payment. Please wait a moment.' : 'We\'re confirming your subscription. Please wait a moment.'}</div>}
+        {gate && !pending && (
           <div className={s.gate} role="status">
             <b>Create your free account to hear your next sentence.</b>
             <span>It takes a minute. Your sentence and voice will be waiting for you.</span>
@@ -633,14 +708,15 @@ export default function HowToSay() {
             </div>
           </div>
         )}
-        {!subscribed && (
+        {!subscribed && !pending && (
           <p className={s.free}>
             {!me ? (demoUsed ? 'Your first sentence was free. Sign up to hear your second one.' : 'Try 2 sentences free. No credit card required.')
               : freeLeft > 0 ? `You have ${freeLeft} free sentence${freeLeft === 1 ? '' : 's'} remaining.` : ''}
           </p>
         )}
         {subscribed && <p className={s.free}><b>{minsText(avail, cpm)}</b> remaining · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
-        {banner && (
+        {exhausted && offer}
+        {banner && !exhausted && !pending && (
           <aside className={s.banner} aria-label="Voice Control Academy">
             <h2>Want to sound like this in real life?</h2>
             <p>Discover the method behind <em>Voice Control</em>, developed through eight years of phonetic research.</p>
@@ -688,28 +764,7 @@ export default function HowToSay() {
         </div>
       )}
 
-      {!subscribed && (
-        <section id="pricing" className={s.paywall} ref={pricingRef} aria-label="Pricing">
-          <div className={s.pwIn}>
-            <h2 className={s.h2}>{me && freeLeft <= 0 ? 'You’ve used your free sentences.' : 'Pricing'}</h2>
-            <p className={s.pwSub}>{me && freeLeft <= 0 ? 'Choose a plan to hear your next sentence.' : 'Choose a plan. Cancel anytime.'}</p>
-            <div className={s.plans} role="radiogroup" aria-label="Plan">
-              {Object.entries(PLANS).map(([k, p]) => (
-                <button key={k} type="button" role="radio" aria-checked={plan === k} className={`${s.plan} ${plan === k ? s.planOn : ''}`} onClick={() => setPlan(k)}>
-                  <span className={s.planTop}><i className={s.radio} /> <span>{p.name}</span>{p.badge && <em className={s.badge}>{p.badge}</em>}</span>
-                  <span className={s.price}>{p.price}<small> / {p.per}</small></span>
-                </button>
-              ))}
-            </div>
-            <p className={s.feat}>{USAGE}</p>
-            <button type="button" className={s.subscribe} onClick={subscribe}>
-              Subscribe for {PLANS[plan].price}/{PLANS[plan].per}
-            </button>
-            <p className={s.fine}>USD · {PLANS[plan].note} · Cancel anytime</p>
-            {me && <button type="button" className={s.link} onClick={already} disabled={working}>I already subscribed. Check my payment</button>}
-          </div>
-        </section>
-      )}
+      {!subscribed && !exhausted && !pending && offer}
 
       <SupportChat open={chatOpen} onClose={() => setChatOpen(false)} knownEmail={(me && me.email) || ''} />
 
