@@ -127,6 +127,14 @@ const IMic = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const IChat = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h10a4 4 0 014 4v5a4 4 0 01-4 4h-6.5L6 20.5V17a4 4 0 01-3-3.9V8a4 4 0 014-4z" /><circle cx="8.5" cy="10.5" r=".9" fill="currentColor" stroke="none" /><circle cx="12" cy="10.5" r=".9" fill="currentColor" stroke="none" /><circle cx="15.5" cy="10.5" r=".9" fill="currentColor" stroke="none" /></svg>;
 const IWhats = () => <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>;
 const dateFmt = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+function Countdown({ to }) {            // live countdown to the next replenishment
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const sec = Math.max(0, Math.floor(((to || now) - now) / 1000));
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  const p = n => String(n).padStart(2, '0');
+  return <b>{d > 0 ? `${d}d ${p(h)}h ${p(m)}m` : `${p(h)}:${p(m)}:${p(x)}`}</b>;
+}
 const timeFmt = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 function Logo() {
@@ -343,7 +351,7 @@ export default function HowToSay() {
       if (done) {
         if (isTopup) setNote('Thank you. Your extra minutes were added.');
         else if (m && m.duplicateCancelled) setNote('You already had an active subscription, so the extra payment was cancelled automatically. If you were charged twice, please contact support.');
-        else setNote(`You're all set! Your subscription is active.${pend && pend.text ? '\nYour sentence is ready.' : ''}`);
+        else setNote(`Welcome to SAYIT!\nYour subscription is active. Start speaking with confidence.${m && m.remainingSeconds != null ? `\n${remLine(m.remainingSeconds)}.` : ''}${pend && pend.text ? '\nYour sentence is ready.' : ''}`);
         setBanner(true); try { sessionStorage.setItem('sayit_banner', '1'); } catch {}
       } else setErr(last && MSG[last.code] ? MSG[last.code] : (isTopup ? 'We could not confirm your payment yet. Please refresh this page in a minute.' : 'We could not confirm your payment yet. Open My Account and use “I already subscribed” in a minute.'));
       setVerifying(false); setWorking(false);
@@ -356,7 +364,9 @@ export default function HowToSay() {
   const ck = `${key}|${vc}|${forced}`;        // a different voice or context = different audio
   const hasAudio = !!key && cache.current.has(ck);
   const pending = booting || verifying;
-  const exhausted = !!me && !subscribed && freeLeft <= 0 && !pending;          // free sentences used: the subscription offer replaces the Academy banner
+  const spent = !!me && subscribed && (me.remainingChars ?? 1) <= 0;
+  const expired = !!me && !subscribed && !!me.plan;                                 // had a plan that has ended: a renewal offer
+  const exhausted = !!me && !subscribed && (freeLeft <= 0 || expired) && !pending;          // free sentences used: the subscription offer replaces the Academy banner
   const playAgain = !!key && (ended || hasAudio || heardRef.current.has(h32(ck)));   // this exact sentence was already generated: Play Again (free, unlimited)
   function markHeard(k) {
     if (!k) return;
@@ -582,7 +592,7 @@ export default function HowToSay() {
     try {
       let m = null;                                       // already paid (another device, a lost session)? Then restore access instead of asking for a second payment
       try { m = await api('sync', { auth: true }); } catch (e) { if (e.code !== 'no_subscription' && e.code !== 'stripe_unavailable') throw e; }
-      if (m && m.subscribed) { setMe(m); setNote("You're all set! Your subscription is active."); setWorking(false); return; }
+      if (m && m.subscribed) { setMe(m); setNote(`Welcome to SAYIT!\nYour subscription is active. Start speaking with confidence.${m.remainingSeconds != null ? `\n${remLine(m.remainingSeconds)}.` : ''}`); setWorking(false); return; }
       if (me.checkout) { const d = await api('checkout', { auth: true, body: { kind: 'plan', plan } }); if (d.url) { window.location.href = d.url; return; } }
       window.location.href = `${LINKS[plan]}?client_reference_id=${encodeURIComponent(me.userId)}&prefilled_email=${encodeURIComponent(me.email || '')}`;
     } catch (e) {
@@ -629,6 +639,7 @@ export default function HowToSay() {
   const offer = (
     <section id="pricing" className={`${s.paywall} ${exhausted ? s.offerIn : ''}`} ref={pricingRef} aria-label="Subscription offer">
       <div className={s.pwIn}>
+        {expired ? <p className={s.pwKick}>Welcome back. Your subscription has ended.</p> : exhausted && <p className={s.pwKick}>You&rsquo;ve used your two free sentences. Continue speaking with confidence.</p>}
         <h2 className={s.h2}>Sound confident when it matters most.</h2>
         <p className={s.pwSub}>Prepare for your next interview, presentation, important meeting or date.</p>
         <ul className={s.offerList}>
@@ -638,7 +649,7 @@ export default function HowToSay() {
           <li>✓ Save and replay your recordings</li>
         </ul>
         <button type="button" className={s.subscribe} onClick={() => subscribe('weekly')} disabled={working}>
-          Continue with SAYIT — US$4.99/week
+          {expired ? 'Renew with SAYIT' : 'Continue with SAYIT'} — US$4.99/week
         </button>
         <p className={s.fine}>Renews weekly. Cancel anytime.</p>
         <button type="button" className={s.link} onClick={() => subscribe('monthly')} disabled={working}>Prefer monthly? US$9.99/month · 1 minute of voice per day</button>
@@ -892,7 +903,7 @@ export default function HowToSay() {
         </section>
 
 
-        {verifying && <div className={s.verify} role="status"><i className={s.recSpin} aria-hidden="true" /> {new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('topup') === '1' ? 'We\'re confirming your payment. Please wait a moment.' : 'We\'re confirming your subscription. Please wait a moment.'}</div>}
+        {verifying && <div className={s.verify} role="status"><i className={s.recSpin} aria-hidden="true" /> {new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('topup') === '1' ? 'We\'re confirming your payment. Please wait a moment.' : 'We\'re activating your subscription. Please wait…'}</div>}
         {gate && !pending && (
           <div className={s.gate} role="status">
             <b>Create your free account to hear your next sentence.</b>
@@ -911,13 +922,20 @@ export default function HowToSay() {
         )}
         {subscribed && <p className={s.free}><b>{remLine(availSecs)}</b> · <button type="button" className={s.getMore} onClick={() => openPacks('more')}>Get more</button></p>}
         {exhausted && offer}
-        {banner && !exhausted && !pending && (
-          <aside className={s.banner} aria-label="Voice Control Academy">
-            <h2>Want to sound like this in real life?</h2>
-            <p>Discover the method behind <em>Voice Control</em>, developed through eight years of phonetic research.</p>
-            <a href={ACADEMY_URL} target="_blank" rel="noopener noreferrer">Explore Voice Control Academy →</a>
-          </aside>
+        {subscribed && me?.cancelAtPeriodEnd && me?.renewsAt && <p className={s.free}>Your plan is cancelled. You can keep using SAYIT until {dateFmt(me.renewsAt)}.</p>}
+        {subscribed && spent && (
+          <div className={s.short} role="status">
+            <b>You&rsquo;ve reached your {me.window === 'week' ? 'weekly' : 'daily'} allowance.</b>
+            <span>Your characters will be replenished in <Countdown to={me.resetsAt} />.</span>
+            <button type="button" className={s.gateMain} onClick={() => openPacks('out')}>Buy More Characters</button>
+          </div>
         )}
+        <aside className={s.banner} aria-label="Voice Control Academy">
+          <p className={s.bnKick}>VOICE CONTROL ACADEMY</p>
+          <h2>Learn to control your voice.</h2>
+          <p>Discover the science behind confident, persuasive and influential speech with Sevil Velsha, phonetics researcher and author of <em>Voice Control</em>.</p>
+          <a href={ACADEMY_URL} target="_blank" rel="noopener noreferrer">Start Your First Lesson Free →</a>
+        </aside>
         <div className={s.ctaRow}>
           <div className={s.ctCol}>
             <button type="button" className={s.ctSupport} onClick={() => setChatOpen(o => !o)} aria-expanded={chatOpen}><IChat /> Chat with Support</button>
